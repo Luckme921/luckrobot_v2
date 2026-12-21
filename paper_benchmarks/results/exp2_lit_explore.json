@@ -10471,7 +10471,29 @@
     "n_loop_closures": 10,
     "match_acc_pct": 100.0,
     "mean_affinity_W": 0.85,
-    "mean_runtime_ms": 1.551
+    "mean_runtime_ms": 4.821
+  },
+  "exp2b_reassoc_stress": {
+    "Greedy-Max-IoU": {
+      "room_match_acc_pct": 87.4,
+      "dup_collision_rate_pct": 0.0,
+      "false_covered_leak_pct": 100.0
+    },
+    "Hungarian-IoU-Only": {
+      "room_match_acc_pct": 87.4,
+      "dup_collision_rate_pct": 0.0,
+      "false_covered_leak_pct": 100.0
+    },
+    "Hungarian-Eq12-NoFPO": {
+      "room_match_acc_pct": 99.4,
+      "dup_collision_rate_pct": 0.0,
+      "false_covered_leak_pct": 100.0
+    },
+    "Hungarian-Eq12-Full": {
+      "room_match_acc_pct": 99.4,
+      "dup_collision_rate_pct": 0.0,
+      "false_covered_leak_pct": 0.0
+    }
   },
   "grids": {
     "time_s": [

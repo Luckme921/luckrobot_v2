@@ -47,7 +47,7 @@
       "H_norm": 0.997,
       "delta_s": 0.0168,
       "asked": true,
-      "H_post_r1": 0.3127,
+      "H_post_r1": 0.34,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -81,7 +81,7 @@
       "H_norm": 0.9896,
       "delta_s": 0.0368,
       "asked": true,
-      "H_post_r1": 0.3192,
+      "H_post_r1": 0.3452,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -268,7 +268,7 @@
       "H_norm": 0.2708,
       "delta_s": 0.3689,
       "asked": false,
-      "H_post_r1": 0.0265,
+      "H_post_r1": 0.0307,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -302,7 +302,7 @@
       "H_norm": 0.9886,
       "delta_s": 0.0306,
       "asked": true,
-      "H_post_r1": 0.4133,
+      "H_post_r1": 0.4423,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -370,7 +370,7 @@
       "H_norm": 0.9948,
       "delta_s": 0.0119,
       "asked": true,
-      "H_post_r1": 0.2921,
+      "H_post_r1": 0.3184,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -387,7 +387,7 @@
       "H_norm": 0.9928,
       "delta_s": 0.0095,
       "asked": true,
-      "H_post_r1": 0.4563,
+      "H_post_r1": 0.4854,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -523,7 +523,7 @@
       "H_norm": 0.3151,
       "delta_s": 0.3563,
       "asked": false,
-      "H_post_r1": 0.0298,
+      "H_post_r1": 0.0342,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -557,7 +557,7 @@
       "H_norm": 0.9943,
       "delta_s": 0.0171,
       "asked": true,
-      "H_post_r1": 0.3612,
+      "H_post_r1": 0.3908,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -812,7 +812,7 @@
       "H_norm": 0.2425,
       "delta_s": 0.3601,
       "asked": false,
-      "H_post_r1": 0.0278,
+      "H_post_r1": 0.0325,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -914,7 +914,7 @@
       "H_norm": 0.9992,
       "delta_s": 0.0034,
       "asked": true,
-      "H_post_r1": 0.3172,
+      "H_post_r1": 0.345,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1118,7 +1118,7 @@
       "H_norm": 0.9947,
       "delta_s": 0.0266,
       "asked": true,
-      "H_post_r1": 0.3715,
+      "H_post_r1": 0.4019,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1152,7 +1152,7 @@
       "H_norm": 0.9945,
       "delta_s": 0.0083,
       "asked": true,
-      "H_post_r1": 0.3122,
+      "H_post_r1": 0.3391,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1339,7 +1339,7 @@
       "H_norm": 0.3105,
       "delta_s": 0.3334,
       "asked": false,
-      "H_post_r1": 0.0328,
+      "H_post_r1": 0.038,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1373,7 +1373,7 @@
       "H_norm": 0.9994,
       "delta_s": 0.007,
       "asked": true,
-      "H_post_r1": 0.2665,
+      "H_post_r1": 0.2712,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1475,7 +1475,7 @@
       "H_norm": 0.9932,
       "delta_s": 0.0287,
       "asked": true,
-      "H_post_r1": 0.271,
+      "H_post_r1": 0.2753,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1917,7 +1917,7 @@
       "H_norm": 0.9927,
       "delta_s": 0.0096,
       "asked": true,
-      "H_post_r1": 0.272,
+      "H_post_r1": 0.2766,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1934,7 +1934,7 @@
       "H_norm": 0.9885,
       "delta_s": 0.0088,
       "asked": true,
-      "H_post_r1": 0.2195,
+      "H_post_r1": 0.2241,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1968,7 +1968,7 @@
       "H_norm": 0.9925,
       "delta_s": 0.0351,
       "asked": true,
-      "H_post_r1": 0.2687,
+      "H_post_r1": 0.2732,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -1985,7 +1985,7 @@
       "H_norm": 0.9919,
       "delta_s": 0.0323,
       "asked": true,
-      "H_post_r1": 0.2628,
+      "H_post_r1": 0.2667,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2274,7 +2274,7 @@
       "H_norm": 0.9861,
       "delta_s": 0.0259,
       "asked": true,
-      "H_post_r1": 0.2374,
+      "H_post_r1": 0.2411,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2393,7 +2393,7 @@
       "H_norm": 0.2347,
       "delta_s": 0.427,
       "asked": false,
-      "H_post_r1": 0.0127,
+      "H_post_r1": 0.013,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2495,7 +2495,7 @@
       "H_norm": 0.9931,
       "delta_s": 0.0156,
       "asked": true,
-      "H_post_r1": 0.2329,
+      "H_post_r1": 0.2373,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2512,7 +2512,7 @@
       "H_norm": 0.9979,
       "delta_s": 0.0093,
       "asked": true,
-      "H_post_r1": 0.229,
+      "H_post_r1": 0.2333,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2699,7 +2699,7 @@
       "H_norm": 0.2469,
       "delta_s": 0.3999,
       "asked": false,
-      "H_post_r1": 0.0121,
+      "H_post_r1": 0.0123,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2733,7 +2733,7 @@
       "H_norm": 0.9907,
       "delta_s": 0.0161,
       "asked": true,
-      "H_post_r1": 0.3316,
+      "H_post_r1": 0.3342,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2784,7 +2784,7 @@
       "H_norm": 0.9977,
       "delta_s": 0.0123,
       "asked": true,
-      "H_post_r1": 0.2464,
+      "H_post_r1": 0.2497,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -2801,7 +2801,7 @@
       "H_norm": 0.9863,
       "delta_s": 0.0261,
       "asked": true,
-      "H_post_r1": 0.3302,
+      "H_post_r1": 0.3353,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3005,7 +3005,7 @@
       "H_norm": 0.244,
       "delta_s": 0.4072,
       "asked": false,
-      "H_post_r1": 0.0124,
+      "H_post_r1": 0.0126,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3039,7 +3039,7 @@
       "H_norm": 0.2145,
       "delta_s": 0.4443,
       "asked": false,
-      "H_post_r1": 0.0102,
+      "H_post_r1": 0.0103,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3056,7 +3056,7 @@
       "H_norm": 0.9795,
       "delta_s": 0.0012,
       "asked": true,
-      "H_post_r1": 0.3577,
+      "H_post_r1": 0.3606,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3073,7 +3073,7 @@
       "H_norm": 0.9926,
       "delta_s": 0.0218,
       "asked": true,
-      "H_post_r1": 0.2247,
+      "H_post_r1": 0.2286,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3090,7 +3090,7 @@
       "H_norm": 0.9942,
       "delta_s": 0.0237,
       "asked": true,
-      "H_post_r1": 0.3505,
+      "H_post_r1": 0.3543,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3141,7 +3141,7 @@
       "H_norm": 0.9943,
       "delta_s": 0.0128,
       "asked": true,
-      "H_post_r1": 0.2594,
+      "H_post_r1": 0.2624,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3328,7 +3328,7 @@
       "H_norm": 0.2386,
       "delta_s": 0.4258,
       "asked": false,
-      "H_post_r1": 0.0102,
+      "H_post_r1": 0.0103,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3345,7 +3345,7 @@
       "H_norm": 0.2608,
       "delta_s": 0.4135,
       "asked": false,
-      "H_post_r1": 0.0148,
+      "H_post_r1": 0.0151,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3379,7 +3379,7 @@
       "H_norm": 0.2138,
       "delta_s": 0.4481,
       "asked": false,
-      "H_post_r1": 0.0129,
+      "H_post_r1": 0.0131,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3396,7 +3396,7 @@
       "H_norm": 0.9832,
       "delta_s": 0.0005,
       "asked": true,
-      "H_post_r1": 0.204,
+      "H_post_r1": 0.2062,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3413,7 +3413,7 @@
       "H_norm": 0.998,
       "delta_s": 0.0073,
       "asked": true,
-      "H_post_r1": 0.2671,
+      "H_post_r1": 0.2703,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3430,7 +3430,7 @@
       "H_norm": 0.9903,
       "delta_s": 0.015,
       "asked": true,
-      "H_post_r1": 0.1989,
+      "H_post_r1": 0.2026,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3447,7 +3447,7 @@
       "H_norm": 0.9975,
       "delta_s": 0.0091,
       "asked": true,
-      "H_post_r1": 0.3265,
+      "H_post_r1": 0.3301,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3464,7 +3464,7 @@
       "H_norm": 0.9777,
       "delta_s": 0.0012,
       "asked": true,
-      "H_post_r1": 0.3134,
+      "H_post_r1": 0.3177,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3481,7 +3481,7 @@
       "H_norm": 0.9945,
       "delta_s": 0.0142,
       "asked": true,
-      "H_post_r1": 0.2503,
+      "H_post_r1": 0.254,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3498,7 +3498,7 @@
       "H_norm": 0.9932,
       "delta_s": 0.011,
       "asked": true,
-      "H_post_r1": 0.3175,
+      "H_post_r1": 0.3224,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3685,7 +3685,7 @@
       "H_norm": 0.2449,
       "delta_s": 0.4242,
       "asked": false,
-      "H_post_r1": 0.0137,
+      "H_post_r1": 0.014,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3719,7 +3719,7 @@
       "H_norm": 0.2371,
       "delta_s": 0.426,
       "asked": false,
-      "H_post_r1": 0.0125,
+      "H_post_r1": 0.0128,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3736,7 +3736,7 @@
       "H_norm": 0.9971,
       "delta_s": 0.009,
       "asked": true,
-      "H_post_r1": 0.1858,
+      "H_post_r1": 0.1874,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3753,7 +3753,7 @@
       "H_norm": 0.9852,
       "delta_s": 0.0175,
       "asked": true,
-      "H_post_r1": 0.3185,
+      "H_post_r1": 0.3236,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3770,7 +3770,7 @@
       "H_norm": 0.9931,
       "delta_s": 0.0011,
       "asked": true,
-      "H_post_r1": 0.3179,
+      "H_post_r1": 0.3206,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3821,7 +3821,7 @@
       "H_norm": 0.9892,
       "delta_s": 0.0199,
       "asked": true,
-      "H_post_r1": 0.2197,
+      "H_post_r1": 0.2221,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -3838,7 +3838,7 @@
       "H_norm": 0.9895,
       "delta_s": 0.0403,
       "asked": true,
-      "H_post_r1": 0.3171,
+      "H_post_r1": 0.3207,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4008,7 +4008,7 @@
       "H_norm": 0.1995,
       "delta_s": 0.459,
       "asked": false,
-      "H_post_r1": 0.0111,
+      "H_post_r1": 0.0113,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4025,7 +4025,7 @@
       "H_norm": 0.2704,
       "delta_s": 0.3882,
       "asked": false,
-      "H_post_r1": 0.0133,
+      "H_post_r1": 0.0136,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4059,7 +4059,7 @@
       "H_norm": 0.2641,
       "delta_s": 0.4024,
       "asked": false,
-      "H_post_r1": 0.2549,
+      "H_post_r1": 0.2447,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4093,7 +4093,7 @@
       "H_norm": 0.9852,
       "delta_s": 0.0277,
       "asked": true,
-      "H_post_r1": 0.2354,
+      "H_post_r1": 0.2387,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4144,7 +4144,7 @@
       "H_norm": 0.9974,
       "delta_s": 0.0139,
       "asked": true,
-      "H_post_r1": 0.2316,
+      "H_post_r1": 0.2354,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4161,7 +4161,7 @@
       "H_norm": 0.9987,
       "delta_s": 0.002,
       "asked": true,
-      "H_post_r1": 0.2126,
+      "H_post_r1": 0.2147,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4348,7 +4348,7 @@
       "H_norm": 0.2624,
       "delta_s": 0.3816,
       "asked": false,
-      "H_post_r1": 0.0132,
+      "H_post_r1": 0.0134,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4365,7 +4365,7 @@
       "H_norm": 0.2548,
       "delta_s": 0.4257,
       "asked": false,
-      "H_post_r1": 0.0141,
+      "H_post_r1": 0.0144,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4399,7 +4399,7 @@
       "H_norm": 0.2359,
       "delta_s": 0.4299,
       "asked": false,
-      "H_post_r1": 0.0109,
+      "H_post_r1": 0.0111,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4450,7 +4450,7 @@
       "H_norm": 0.9994,
       "delta_s": 0.0018,
       "asked": true,
-      "H_post_r1": 0.2086,
+      "H_post_r1": 0.2104,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4688,7 +4688,7 @@
       "H_norm": 0.2132,
       "delta_s": 0.4414,
       "asked": false,
-      "H_post_r1": 0.0079,
+      "H_post_r1": 0.008,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4705,7 +4705,7 @@
       "H_norm": 0.2363,
       "delta_s": 0.4243,
       "asked": false,
-      "H_post_r1": 0.0114,
+      "H_post_r1": 0.0116,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -4773,7 +4773,7 @@
       "H_norm": 0.9909,
       "delta_s": 0.036,
       "asked": true,
-      "H_post_r1": 0.2429,
+      "H_post_r1": 0.2448,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5028,7 +5028,7 @@
       "H_norm": 0.2135,
       "delta_s": 0.4255,
       "asked": false,
-      "H_post_r1": 0.0081,
+      "H_post_r1": 0.0082,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5096,7 +5096,7 @@
       "H_norm": 0.984,
       "delta_s": 0.0172,
       "asked": true,
-      "H_post_r1": 0.2451,
+      "H_post_r1": 0.2476,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5130,7 +5130,7 @@
       "H_norm": 0.9968,
       "delta_s": 0.0205,
       "asked": true,
-      "H_post_r1": 0.2243,
+      "H_post_r1": 0.2262,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5164,7 +5164,7 @@
       "H_norm": 0.995,
       "delta_s": 0.0034,
       "asked": true,
-      "H_post_r1": 0.2474,
+      "H_post_r1": 0.2494,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5181,7 +5181,7 @@
       "H_norm": 0.9989,
       "delta_s": 0.0087,
       "asked": true,
-      "H_post_r1": 0.2072,
+      "H_post_r1": 0.209,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5470,7 +5470,7 @@
       "H_norm": 0.9937,
       "delta_s": 0.0103,
       "asked": true,
-      "H_post_r1": 0.2359,
+      "H_post_r1": 0.2381,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5504,7 +5504,7 @@
       "H_norm": 0.9923,
       "delta_s": 0.0292,
       "asked": true,
-      "H_post_r1": 0.255,
+      "H_post_r1": 0.2574,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5521,7 +5521,7 @@
       "H_norm": 0.9955,
       "delta_s": 0.0087,
       "asked": true,
-      "H_post_r1": 0.249,
+      "H_post_r1": 0.2513,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5538,7 +5538,7 @@
       "H_norm": 0.989,
       "delta_s": 0.0141,
       "asked": true,
-      "H_post_r1": 0.2576,
+      "H_post_r1": 0.2596,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5759,7 +5759,7 @@
       "H_norm": 0.2357,
       "delta_s": 0.4411,
       "asked": false,
-      "H_post_r1": 0.0108,
+      "H_post_r1": 0.0109,
       "blind_ok": 1,
       "always_ask_ok": 1,
       "kast_ok": 1
@@ -5861,7 +5861,7 @@
       "H_norm": 0.9894,
       "delta_s": 0.0075,
       "asked": true,
-      "H_post_r1": 0.1819,
+      "H_post_r1": 0.1835,
       "blind_ok": 0,
       "always_ask_ok": 1,
       "kast_ok": 1
