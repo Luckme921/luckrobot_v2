@@ -16,9 +16,9 @@ import re
 from pathlib import Path
 import numpy as np
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-OUT_JSON = RESULTS_DIR / "exp5_cerebrum.json"
+_HERE = Path(__file__).resolve().parent
+_RES_DIR = (_HERE / "results") if (_HERE / "results").exists() else (_HERE.parent / "results")
+OUT_JSON = _RES_DIR / "exp5_cerebrum.json"
 
 # Realistic per-tool latency distributions (mean_ms, std_ms) matching LuckRobot V2 production calls
 TOOL_CATALOG = {
