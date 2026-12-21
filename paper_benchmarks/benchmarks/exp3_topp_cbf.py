@@ -141,7 +141,8 @@ def simulate_controller(method: str, track_id: int, tau_ms: int, seed: int = 0, 
     delay_steps = int(round((tau_ms / 1000.0) / DT))
     x, y, th = float(path[0, 0]), float(path[0, 1]), float(heading[0])
     v_act, w_act = 0.0, 0.0
-    cmd_queue = deque([(0.0, 0.0)] * max(1, delay_steps))
+    # Exact delay queue: ZERO injected pipeline delay when tau_ms == 0!
+    cmd_queue = deque([(0.0, 0.0)] * delay_steps) if delay_steps > 0 else None
 
     # Conservative online latency upper-bound estimator (satisfies H1: tau + DT <= tau_eff)
     tau_true = tau_ms / 1000.0
@@ -309,8 +310,11 @@ def simulate_controller(method: str, track_id: int, tau_ms: int, seed: int = 0, 
             trace["kappa"].append(round(float(kappa[closest_idx]), 3))
             trace["clear_cm"].append(round(min_clear * 100.0, 2))
 
-        cmd_queue.append((float(v_cmd), float(w_cmd)))
-        v_del, w_del = cmd_queue.popleft()
+        if cmd_queue is None:
+            v_del, w_del = float(v_cmd), float(w_cmd)
+        else:
+            cmd_queue.append((float(v_cmd), float(w_cmd)))
+            v_del, w_del = cmd_queue.popleft()
 
         v_act += float(np.clip(v_del - v_act, -A_MAX * DT, A_MAX * DT))
         w_act += float(np.clip(w_del - w_act, -ALPHA_MAX * DT, ALPHA_MAX * DT))
@@ -350,20 +354,23 @@ def main():
             p50 = np.mean([r["cte_p50_cm"] for r in runs])
             p90 = np.mean([r["cte_p90_cm"] for r in runs])
             cmax = np.mean([r["cte_max_cm"] for r in runs])
-            clr = np.mean([r["min_clear_cm"] for r in runs])
+            clr_mean = np.mean([r["min_clear_cm"] for r in runs])
+            clr_worst = np.min([r["min_clear_cm"] for r in runs])
             cfr = np.mean([r["collision_free"] for r in runs]) * 100.0
             vel = np.mean([r["mean_vel"] for r in runs])
             sweep[m][str(tau)] = {
                 "cte_p50_cm": round(float(p50), 2),
                 "cte_p90_cm": round(float(p90), 2),
                 "cte_max_cm": round(float(cmax), 2),
-                "min_clear_cm": round(float(clr), 2),
+                "min_clear_cm": round(float(clr_mean), 2),
+                "mean_min_clear_cm": round(float(clr_mean), 2),
+                "worst_min_clear_cm": round(float(clr_worst), 2),
                 "collision_free_pct": round(float(cfr), 1),
                 "mean_vel": round(float(vel), 3),
             }
             print(
                 f"  tau={tau:3d}ms | CTE p50={p50:5.2f}cm p90={p90:5.2f}cm max={cmax:5.2f}cm "
-                f"| MinClr={clr:5.2f}cm | CollFree={cfr:5.1f}% | v={vel:.2f}m/s"
+                f"| MeanMinClr={clr_mean:5.2f}cm WorstMinClr={clr_worst:5.2f}cm | CollFree={cfr:5.1f}% | v={vel:.2f}m/s"
             )
 
     traces = {}

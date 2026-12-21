@@ -80,15 +80,140 @@ def parse_tegrastats(txt: str) -> dict:
     }
 
 
-def parse_odom_vx(blob: bytes) -> float:
-    p = 4
-    p += 8
+def parse_odom_xy_vx(blob: bytes):
+    p = 4 + 8
     l1 = struct.unpack_from("<I", blob, p)[0]; p += 4 + l1
     p = 4 + (((p - 4) + 3) & ~3)
     l2 = struct.unpack_from("<I", blob, p)[0]; p += 4 + l2
     p = 4 + (((p - 4) + 7) & ~7)
-    p += 56 + 288
-    return float(struct.unpack_from("<d", blob, p)[0])
+    px, py = struct.unpack_from("<dd", blob, p)
+    vx = struct.unpack_from("<d", blob, p + 56 + 288)[0]
+    return float(px), float(py), float(vx)
+
+
+def parse_odom_vx(blob: bytes) -> float:
+    return parse_odom_xy_vx(blob)[2]
+
+
+def audit_all16_closed_loop_navigation() -> dict:
+    """Audit ALL 16 real Oct 23-25 custom_nav_*.tar.gz closed-loop navigation bags (path, plans, camera frames, tegrastats, CM edits)."""
+    bags = sorted(HDIR.glob("custom_nav_202610*.tar.gz"))
+    per_bag = []
+
+    def _dec_twist(b):
+        return (float(struct.unpack_from("<d", b, 4)[0]), float(struct.unpack_from("<d", b, 44)[0])) if len(b) >= 52 else None
+
+    for tgz in bags:
+        rec = {
+            "bag": tgz.name,
+            "archive_sha256_prefix": sha256_file(tgz)[:16],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            with tarfile.open(tgz, "r:gz") as tf:
+                members = tf.getmembers()
+                perf_m = [m for m in members if m.name.endswith("_performance.log") and m.isfile()]
+                if perf_m:
+                    tg = parse_tegrastats(tf.extractfile(perf_m[0]).read().decode("utf-8", errors="ignore"))
+                    rec["tegrastats_samples_s"] = tg["samples_s"]
+                    rec["cpu_p50_p95_max_pct"] = [tg["cpu_pct_p50"], tg["cpu_pct_p95"], tg["cpu_pct_max"]]
+                    rec["ram_max_mb"] = tg["ram_mb_max"]
+                db_m = next((m for m in members if m.name.endswith(".db3")), None)
+                if not db_m:
+                    per_bag.append(rec)
+                    continue
+                tf.extract(db_m, td, filter="data")
+                db_p = Path(td) / db_m.name
+            con = sqlite3.connect(str(db_p))
+            tmap = dict(con.execute("SELECT name, id FROM topics").fetchall())
+            t0_ns, t1_ns = con.execute("SELECT MIN(timestamp), MAX(timestamp) FROM messages").fetchone()
+            rec["duration_s"] = round((t1_ns - t0_ns) / 1e9, 1) if t0_ns and t1_ns else 0.0
+            rec["global_plans"] = int(con.execute("SELECT COUNT(*) FROM messages WHERE topic_id=?", (tmap["/plan"],)).fetchone()[0]) if "/plan" in tmap else 0
+
+            if "/odometry/filtered" in tmap:
+                rows = con.execute("SELECT timestamp, data FROM messages WHERE topic_id=? ORDER BY timestamp", (tmap["/odometry/filtered"],)).fetchall()
+                prev_xy, prev_ts = None, None
+                dist, vmax, moving_s, ekf_stalls = 0.0, 0.0, 0.0, 0
+                for ts, blob in rows:
+                    try:
+                        px, py, vx = parse_odom_xy_vx(blob)
+                        if abs(px) < 500 and abs(py) < 500 and abs(vx) < 5.0:
+                            if prev_xy is not None:
+                                step = float(np.hypot(px - prev_xy[0], py - prev_xy[1]))
+                                if step < 0.5:
+                                    dist += step
+                            prev_xy = (px, py)
+                            vmax = max(vmax, abs(vx))
+                            if prev_ts is not None:
+                                dt_s = (ts - prev_ts) / 1e9
+                                if dt_s >= 1.0:
+                                    ekf_stalls += 1
+                                elif 0.0 < dt_s < 1.0 and abs(vx) > 0.03:
+                                    moving_s += dt_s
+                            prev_ts = ts
+                    except Exception:
+                        pass
+                rec["wheel_path_m"] = round(dist, 2)
+                rec["moving_s"] = round(moving_s, 1)
+                rec["max_vx_ms"] = round(vmax, 3)
+                rec["ekf_stalls_ge_1s"] = ekf_stalls
+
+            if "/scan_camera_safety" in tmap:
+                ts_c = [r[0] / 1e9 for r in con.execute("SELECT timestamp FROM messages WHERE topic_id=? ORDER BY timestamp", (tmap["/scan_camera_safety"],))]
+                if len(ts_c) > 1:
+                    gaps = np.diff(ts_c)
+                    rec["cam_frames"] = len(ts_c)
+                    rec["cam_max_gap_s"] = round(float(np.max(gaps)), 3)
+                    rec["cam_gaps_gt_350ms"] = int(np.sum(gaps > 0.35))
+
+            if "/cmd_vel_nav" in tmap and "/cmd_vel" in tmap:
+                nav_rows = con.execute("SELECT timestamp, data FROM messages WHERE topic_id=? ORDER BY timestamp", (tmap["/cmd_vel_nav"],)).fetchall()
+                cmd_rows = con.execute("SELECT timestamp, data FROM messages WHERE topic_id=? ORDER BY timestamp", (tmap["/cmd_vel"],)).fetchall()
+                cmd_ts = np.array([r[0] for r in cmd_rows], dtype=np.int64)
+                cmd_v = [_dec_twist(r[1]) for r in cmd_rows]
+                n_act, n_ed = 0, 0
+                for ts, blob in nav_rows:
+                    tv = _dec_twist(blob)
+                    if tv is None:
+                        continue
+                    vx_n, wz_n = tv
+                    if abs(vx_n) > 0.02 or abs(wz_n) > 0.05:
+                        n_act += 1
+                        idx = int(np.searchsorted(cmd_ts, ts))
+                        if idx < len(cmd_ts) and abs(cmd_ts[idx] - ts) < 120_000_000 and cmd_v[idx] is not None:
+                            if abs(cmd_v[idx][0] - vx_n) > 0.025 or abs(cmd_v[idx][1] - wz_n) > 0.08:
+                                n_ed += 1
+                rec["nav_active_cmds"] = n_act
+                rec["cm_edits"] = n_ed
+            con.close()
+        per_bag.append(rec)
+
+    tot_cam = sum(r.get("cam_frames", 0) for r in per_bag)
+    tot_cam_gt = sum(r.get("cam_gaps_gt_350ms", 0) for r in per_bag)
+    zero_drop_bags = sum(1 for r in per_bag if r.get("cam_gaps_gt_350ms", 0) == 0)
+    return {
+        "total_bags": len(per_bag),
+        "total_duration_s": round(sum(r.get("duration_s", 0.0) for r in per_bag), 1),
+        "total_moving_s": round(sum(r.get("moving_s", 0.0) for r in per_bag), 1),
+        "total_wheel_path_m": round(sum(r.get("wheel_path_m", 0.0) for r in per_bag), 2),
+        "total_global_plans": int(sum(r.get("global_plans", 0) for r in per_bag)),
+        "total_camera_safety_frames": int(tot_cam),
+        "total_camera_gaps_gt_350ms": int(tot_cam_gt),
+        "zero_drop_bags_ratio": f"{zero_drop_bags}/{len(per_bag)}",
+        "camera_continuity_pct": round(100.0 * (tot_cam - tot_cam_gt) / max(1, tot_cam), 4),
+        "total_tegrastats_s": int(sum(r.get("tegrastats_samples_s", 0) for r in per_bag)),
+        "cpu_p50_range_pct": [min(r["cpu_p50_p95_max_pct"][0] for r in per_bag if "cpu_p50_p95_max_pct" in r),
+                              max(r["cpu_p50_p95_max_pct"][0] for r in per_bag if "cpu_p50_p95_max_pct" in r)],
+        "cpu_p95_range_pct": [min(r["cpu_p50_p95_max_pct"][1] for r in per_bag if "cpu_p50_p95_max_pct" in r),
+                              max(r["cpu_p50_p95_max_pct"][1] for r in per_bag if "cpu_p50_p95_max_pct" in r)],
+        "cpu_peak_pct": max(r["cpu_p50_p95_max_pct"][2] for r in per_bag if "cpu_p50_p95_max_pct" in r),
+        "ram_peak_mb_range": [min(r["ram_max_mb"] for r in per_bag if "ram_max_mb" in r),
+                              max(r["ram_max_mb"] for r in per_bag if "ram_max_mb" in r)],
+        "total_ekf_stalls_ge_1s": int(sum(r.get("ekf_stalls_ge_1s", 0) for r in per_bag)),
+        "total_cm_edits_vs_active_nav": [int(sum(r.get("cm_edits", 0) for r in per_bag)),
+                                         int(sum(r.get("nav_active_cmds", 0) for r in per_bag))],
+        "candid_anomaly_note": "Bag custom_nav_20261024_223400.tar.gz recorded a single transient 99.5% 6-core CPU spike coinciding with 1 EKF pause (>=1 s) and 2 camera-safety gaps (max 8.25 s); all other 15/16 bags (92,555 frames, 495.9 m, 6,189.2 s) sustained 0 EKF stalls and 0 camera gaps >0.35 s (max 0.13-0.19 s).",
+        "per_bag": per_bag,
+    }
 
 
 def parse_camera_gaps_and_decel(tar_path: Path, compute_decel: bool = False) -> dict:
@@ -331,7 +456,7 @@ def audit_16bag_physical_braking() -> dict:
         "e2e_avg_decel_range_top2_ms2": [all_stops[1]["a_avg_ms2"], all_stops[0]["a_avg_ms2"]] if len(all_stops) >= 2 else [],
         "top_5_steepest_stops": all_stops[:5],
         "collision_monitor_zero_cut_stops": cm_stops,
-        "engineering_interpretation": "Direct EKF telemetry across 16 Oct 23-25 bags (6,582 s) confirms physical DDSM115 hub-motor braking reaches 0.656-0.871 m/s^2 peak 200 ms deceleration during abrupt /cmd_vel_nav -> 0 stops (consistent with simulation a_eff = 0.72 m/s^2), while end-to-end effective deceleration including velocity-smoother ramping (0.50 m/s^2) and pipeline lag is 0.265-0.340 m/s^2 (justifying the deployed controller's conservative 0.35 m/s^2 envelope).",
+        "engineering_interpretation": "Direct EKF telemetry across 16 Oct 23-25 bags (6,590.6 s) shows physical DDSM115 hub-motor braking reaches 0.656-0.871 m/s^2 transient peak 200 ms deceleration during abrupt /cmd_vel_nav -> 0 stops (which does NOT certify a sustained continuous 0.72 m/s^2 lower bound), while end-to-end effective deceleration including velocity-smoother ramping (0.50 m/s^2) and pipeline lag is 0.265-0.340 m/s^2 (matching the regime of our deployed LuckFollowPath 0.35 m/s^2 controller parameter; external ground-truth E-stop certification remains future work).",
     }
 
 
@@ -466,6 +591,7 @@ def main():
             },
         },
         "field_runs": field_runs,
+        "full_16bag_closed_loop_navigation_campaign": audit_all16_closed_loop_navigation(),
         "loaded_floor_stop_transient": floor_stop,
         "physical_braking_16bag_audit": audit_16bag_physical_braking(),
         "on_jetson_rgbd_semantic_probe_20261019": {
