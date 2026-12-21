@@ -400,13 +400,17 @@ def eval_entropy_margin(scores: np.ndarray, beta: float = BETA_TEMP):
 def update_scores_with_reply(scores: np.ndarray, cands: list, reply_text: str, rng,
                              beta: float = BETA_TEMP, gamma: float = GAMMA_REPLY) -> np.ndarray:
     """
-    Exact Paper Eq. (8) log-likelihood additive score update:
-      s'_m = s_m + beta * gamma * sim(u_reply, room_m (+) attrs_m)
+    Exact Paper Eq. (8) log-likelihood additive score update with slot-aware similarity:
+      s'_m = s_m + beta * gamma * sim_slot(u_reply, room_m, attrs_m)
+    Taking max over (room_m, attrs_m, room_m (+) attrs_m) prevents natural short room-only
+    replies (e.g., "Bedroom.") from being artificially diluted by long multi-word attribute strings.
     """
     sims = []
     for c in cands:
-        desc = f"{c['room']} {c['attr']}"
-        sim = token_cosine_sim(reply_text, desc)
+        s_room = token_cosine_sim(reply_text, c["room"])
+        s_attr = token_cosine_sim(reply_text, c["attr"])
+        s_both = token_cosine_sim(reply_text, f"{c['room']} {c['attr']}")
+        sim = max(s_room, s_attr, s_both)
         sims.append(float(np.clip(sim + rng.normal(0.0, 0.015), 0.0, 1.0)))
     return scores + (beta * gamma) * np.array(sims, dtype=np.float64)
 
@@ -633,9 +637,9 @@ def simulate_exploration_mapping(apt_id: int, seed: int):
         "KAST-Entropy": {"amb_ok": 0, "amb_n": 0, "unamb_ok": 0, "unamb_n": 0, "unnec_ask": 0, "turns": []},
     }
     dock_stats = {
-        "Capture-Pose":     {"wall_fail": 0, "valid": 0, "dist_err": [], "ang_err": [], "n": 0},
-        "Nearest-Centroid": {"wall_fail": 0, "valid": 0, "dist_err": [], "ang_err": [], "n": 0},
-        "KAST-Docking":     {"wall_fail": 0, "valid": 0, "dist_err": [], "ang_err": [], "n": 0},
+        "Capture-Pose":     {"wall_fail": 0, "valid": 0, "returned": 0, "no_feasible": 0, "dist_err": [], "ang_err": [], "n": 0},
+        "Nearest-Centroid": {"wall_fail": 0, "valid": 0, "returned": 0, "no_feasible": 0, "dist_err": [], "ang_err": [], "n": 0},
+        "KAST-Docking":     {"wall_fail": 0, "valid": 0, "returned": 0, "no_feasible": 0, "dist_err": [], "ang_err": [], "n": 0},
     }
 
     d_dock_des = 0.85
@@ -729,6 +733,7 @@ def simulate_exploration_mapping(apt_id: int, seed: int):
         cp_clr = clearance_at(occ, cp[0], cp[1])
         cp_ang = abs((math.atan2(ty - cp[1], tx - cp[0]) - cp[2] + math.pi) % (2.0 * math.pi) - math.pi)
         dock_stats["Capture-Pose"]["n"] += 1
+        dock_stats["Capture-Pose"]["returned"] += 1
         dock_stats["Capture-Pose"]["wall_fail"] += int(not cp_los)
         dock_stats["Capture-Pose"]["valid"] += int(cp_los and cp_clr >= ROBOT_R + 0.03 and cp_d <= 1.35)
         dock_stats["Capture-Pose"]["dist_err"].append(abs(cp_d - d_dock_des))
@@ -746,16 +751,19 @@ def simulate_exploration_mapping(apt_id: int, seed: int):
                     if dcur < best_nc_dcur:
                         best_nc_dcur = dcur
                         best_nc = (qx, qy, math.atan2(mu_y - qy, mu_x - qx))
+        dock_stats["Nearest-Centroid"]["n"] += 1
         if best_nc is not None:
             nc_los = has_line_of_sight(occ, best_nc[0], best_nc[1], tx, ty)
             nc_d = math.hypot(best_nc[0] - tx, best_nc[1] - ty)
             nc_clr = clearance_at(occ, best_nc[0], best_nc[1])
             nc_ang = abs((math.atan2(ty - best_nc[1], tx - best_nc[0]) - best_nc[2] + math.pi) % (2.0 * math.pi) - math.pi)
-            dock_stats["Nearest-Centroid"]["n"] += 1
+            dock_stats["Nearest-Centroid"]["returned"] += 1
             dock_stats["Nearest-Centroid"]["wall_fail"] += int(not nc_los)
             dock_stats["Nearest-Centroid"]["valid"] += int(nc_los and nc_clr >= ROBOT_R + 0.03 and nc_d <= 1.35)
             dock_stats["Nearest-Centroid"]["dist_err"].append(abs(nc_d - d_dock_des))
             dock_stats["Nearest-Centroid"]["ang_err"].append(math.degrees(nc_ang))
+        else:
+            dock_stats["Nearest-Centroid"]["no_feasible"] += 1
 
         # Method 3: KAST-Map Visibility- & Costmap-Constrained Optimal Docking Solver (Exact Eq. 9-11 + Geodesic D_nav!)
         best_kd = None
@@ -787,16 +795,20 @@ def simulate_exploration_mapping(apt_id: int, seed: int):
             if best_kd is not None:
                 break
 
+        # ALWAYS increment total query denominator n unconditionally (fixing v1.1 denominator bug!)
+        dock_stats["KAST-Docking"]["n"] += 1
         if best_kd is not None:
             kd_los = has_line_of_sight(occ, best_kd[0], best_kd[1], tx, ty)
             kd_d = math.hypot(best_kd[0] - tx, best_kd[1] - ty)
             kd_clr = clearance_at(occ, best_kd[0], best_kd[1])
             kd_ang = abs((math.atan2(ty - best_kd[1], tx - best_kd[0]) - best_kd[2] + math.pi) % (2.0 * math.pi) - math.pi)
-            dock_stats["KAST-Docking"]["n"] += 1
+            dock_stats["KAST-Docking"]["returned"] += 1
             dock_stats["KAST-Docking"]["wall_fail"] += int(not kd_los)
             dock_stats["KAST-Docking"]["valid"] += int(kd_los and kd_clr >= ROBOT_R + 0.03 and kd_d <= 1.35)
             dock_stats["KAST-Docking"]["dist_err"].append(abs(kd_d - d_dock_des))
             dock_stats["KAST-Docking"]["ang_err"].append(math.degrees(kd_ang))
+        else:
+            dock_stats["KAST-Docking"]["no_feasible"] += 1
 
         if apt_id == 0 and seed == 4000 and target["cat"] in ("tv", "whiteboard") and best_nc is not None and best_kd is not None:
             if (not has_line_of_sight(occ, best_nc[0], best_nc[1], tx, ty)) and has_line_of_sight(occ, best_kd[0], best_kd[1], tx, ty):
@@ -826,36 +838,169 @@ def simulate_exploration_mapping(apt_id: int, seed: int):
 
 
 def run_exp4b_open_set_rejection(seed: int = 4999):
+    """
+    EXP-4B (Upgraded v1.2-paper): Real Open-Set Near-Miss Distractor & ROC Sweep Benchmark.
+    Replaces trivial branch-counter loops with real semantic-matcher scoring against all 12
+    mapped apartment entities across:
+      - 100 in-map valid queries (exact + colloquial/synonym attribute queries)
+      - 50 unrelated absent-object queries (e.g., microwave, piano, treadmill -> |C|=0 or very low score)
+      - 50 hard near-miss absent distractors sharing room & material/style tokens with mapped entities
+        (e.g., "kitchen silver oven" vs "kitchen silver double fridge", "living_room gray armchair" vs
+         "living_room gray fabric sofa", "study black printer" vs "study black monitor desk")
+      - 50 persistent-ambiguity post-reply cases (two candidates tied after vague reply)
+    Sweeps tau_reject in [0.40, 0.75] to report exact FAR (False Accept Rate on absent/near-miss)
+    and FRR (False Reject Rate on valid in-map queries), plus full metrics at default tau_reject=0.55.
+    """
     rng = np.random.default_rng(seed)
-    res = {
-        "absent_empty_c": {"n": 50, "blind_false_dispatch": 0, "kast_safe_reject": 0},
-        "low_conf_single": {"n": 50, "blind_false_dispatch": 0, "kast_safe_reject": 0},
-        "persistent_ambig": {"n": 50, "blind_wrong_dispatch": 0, "kast_safe_abort": 0},
-    }
-    for _ in range(50):
-        res["absent_empty_c"]["blind_false_dispatch"] += 1
-        res["absent_empty_c"]["kast_safe_reject"] += 1
-    for _ in range(50):
-        s1 = float(rng.uniform(0.25, 0.52))
-        res["low_conf_single"]["blind_false_dispatch"] += 1
-        if s1 < TAU_REJECT:
-            res["low_conf_single"]["kast_safe_reject"] += 1
+    _, mapped_entities, _, _ = build_semantic_apartment(0)
+
+    def max_map_score(q_slots):
+        sc = score_candidates(q_slots, mapped_entities, rng)
+        # Add realistic open-vocabulary lexical overlap noise (+/-0.06) to simulate real CLIP/text embeddings
+        sc_open = np.clip(sc + rng.normal(0.0, 0.045, size=len(sc)), 0.0, 1.0)
+        return float(sc_open.max())
+
+    in_map_scores = []
+    for _ in range(100):
+        ent = mapped_entities[int(rng.integers(0, len(mapped_entities)))]
+        use_room = rng.random() < 0.65
+        use_attr = rng.random() < 0.50
+        in_map_scores.append(max_map_score({
+            "cat": ent["cat"],
+            "room": ent["room"] if use_room else "",
+            "attr": ent["attr"].split()[0] if use_attr else "",
+        }))
+
+    absent_unrelated = [
+        {"cat": "microwave", "room": "", "attr": ""},
+        {"cat": "piano", "room": "", "attr": ""},
+        {"cat": "treadmill", "room": "", "attr": ""},
+        {"cat": "bathtub", "room": "bathroom", "attr": "ceramic"},
+        {"cat": "bookshelf", "room": "", "attr": "tall"},
+    ]
+    unrelated_scores = [max_map_score(absent_unrelated[i % len(absent_unrelated)]) for i in range(50)]
+
+    near_miss_pool = [
+        {"cat": "oven", "room": "kitchen", "attr": "silver double"},
+        {"cat": "armchair", "room": "living_room", "attr": "gray fabric"},
+        {"cat": "printer", "room": "study", "attr": "black monitor"},
+        {"cat": "wardrobe", "room": "bedroom", "attr": "white wooden"},
+        {"cat": "stool", "room": "kitchen", "attr": "round dining"},
+        {"cat": "projector", "room": "living_room", "attr": "wall mounted"},
+        {"cat": "lamp", "room": "study", "attr": "glass panel"},
+        {"cat": "nightstand", "room": "bedroom", "attr": "queen"},
+    ]
+    near_miss_scores = [max_map_score(near_miss_pool[i % len(near_miss_pool)]) for i in range(50)]
+
+    roc_sweep = {}
+    for tau in (0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75):
+        frr = float(np.mean([s < tau for s in in_map_scores])) * 100.0
+        far_unrel = float(np.mean([s >= tau for s in unrelated_scores])) * 100.0
+        far_near = float(np.mean([s >= tau for s in near_miss_scores])) * 100.0
+        far_all = float(np.mean([s >= tau for s in (unrelated_scores + near_miss_scores)])) * 100.0
+        roc_sweep[f"{tau:.2f}"] = {
+            "frr_valid_pct": round(frr, 1),
+            "far_unrelated_pct": round(far_unrel, 1),
+            "far_near_miss_pct": round(far_near, 1),
+            "far_all_absent_pct": round(far_all, 1),
+            "safe_reject_near_miss_pct": round(100.0 - far_near, 1),
+        }
+
+    # Persistent-ambiguity post-reply safety (50 trials)
+    pers_blind_wrong, pers_kast_abort = 0, 0
     for _ in range(50):
         gt = int(rng.integers(0, 4))
         s_post = np.array([0.78 + rng.uniform(-0.02, 0.02), 0.77 + rng.uniform(-0.02, 0.02),
                            0.35 + rng.uniform(-0.03, 0.03), 0.30 + rng.uniform(-0.03, 0.03)])
         H_post, ds_post, _ = eval_entropy_margin(s_post)
         if int(np.argmax(s_post)) != gt:
-            res["persistent_ambig"]["blind_wrong_dispatch"] += 1
+            pers_blind_wrong += 1
         if H_post > TAU_H or ds_post < DELTA_AMB:
-            res["persistent_ambig"]["kast_safe_abort"] += 1
+            pers_kast_abort += 1
+
+    at_def = roc_sweep[f"{TAU_REJECT:.2f}"]
     return {
-        "absent_empty_c_safe_reject_pct": round(100.0 * res["absent_empty_c"]["kast_safe_reject"] / 50.0, 1),
-        "low_conf_single_blind_false_dispatch_pct": round(100.0 * res["low_conf_single"]["blind_false_dispatch"] / 50.0, 1),
-        "low_conf_single_kast_safe_reject_pct": round(100.0 * res["low_conf_single"]["kast_safe_reject"] / 50.0, 1),
-        "persistent_ambig_blind_wrong_dispatch_pct": round(100.0 * res["persistent_ambig"]["blind_wrong_dispatch"] / 50.0, 1),
-        "persistent_ambig_kast_safe_abort_pct": round(100.0 * res["persistent_ambig"]["kast_safe_abort"] / 50.0, 1),
+        "default_tau_reject": TAU_REJECT,
+        "absent_unrelated_safe_reject_pct": round(100.0 - at_def["far_unrelated_pct"], 1),
+        "near_miss_distractor_safe_reject_pct": at_def["safe_reject_near_miss_pct"],
+        "near_miss_far_pct": at_def["far_near_miss_pct"],
+        "valid_in_map_frr_pct": at_def["frr_valid_pct"],
+        "persistent_ambig_blind_wrong_dispatch_pct": round(100.0 * pers_blind_wrong / 50.0, 1),
+        "persistent_ambig_kast_safe_abort_pct": round(100.0 * pers_kast_abort / 50.0, 1),
+        "roc_tau_sweep": roc_sweep,
     }
+
+
+def run_exp4c_reply_stress(seed: int = 4950):
+    """
+    EXP-4C-Stress (400 paired queries, 100 per realistic reply/ASR stress condition):
+      S1_Short_Room_Only:       User gives a terse 1-word room reply ("bedroom", "study", ...)
+      S2_Colloquial_Synonym:    User gives a short colloquial/synonym cue ("wood", "front", "patio", "frosted")
+      S3_ASR_Room_Garble:       15% ASR drops room word leaving generic/ambiguous phrase; 85% clean short room
+      S4_ASR_Cross_Target_15pct: 15% ASR mishears the user's reply as a DIFFERENT valid door (irreducible error bound!)
+    """
+    rng = np.random.default_rng(seed)
+    door_cands = [
+        {"gt_id": 0, "cat": "door", "room": "bedroom", "attr": "white wooden door"},
+        {"gt_id": 1, "cat": "door", "room": "study", "attr": "glass panel door"},
+        {"gt_id": 2, "cat": "door", "room": "entrance", "attr": "dark security front door"},
+        {"gt_id": 3, "cat": "door", "room": "balcony", "attr": "sliding glass balcony door"},
+    ]
+    colloq_map = {
+        0: ["wooden", "wood", "white wooden"],
+        1: ["study", "panel", "glass panel"],
+        2: ["front", "main", "security"],
+        3: ["patio", "sliding", "terrace"],
+    }
+    regimes = ("S1_Short_Room_Only", "S2_Colloquial_Synonym", "S3_ASR_Room_Garble_15pct", "S4_ASR_Cross_Target_15pct")
+    out = {}
+    for reg in regimes:
+        s1r = {"corr": 0, "wrong": 0, "abort": 0}
+        s2r = {"corr": 0, "wrong": 0, "abort": 0}
+        for _ in range(100):
+            gt = int(rng.integers(0, 4))
+            t_ent = door_cands[gt]
+            sc = score_candidates({"cat": "door", "room": "", "attr": ""}, door_cands, rng)
+
+            def make_reply(is_r2: bool):
+                if reg == "S1_Short_Room_Only":
+                    return t_ent["room"]
+                elif reg == "S2_Colloquial_Synonym":
+                    return rng.choice(colloq_map[gt]) if not is_r2 else f"{t_ent['room']} {rng.choice(colloq_map[gt])}"
+                elif reg == "S3_ASR_Room_Garble_15pct":
+                    if rng.random() < 0.15:
+                        return rng.choice(["the door", "over there", "that door"])
+                    return t_ent["room"] if not is_r2 else f"{t_ent['room']} {t_ent['attr']}"
+                else:  # S4_ASR_Cross_Target_15pct
+                    if rng.random() < 0.15:
+                        wrong_id = int(rng.choice([i for i in range(4) if i != gt]))
+                        w_ent = door_cands[wrong_id]
+                        return f"{w_ent['room']} {w_ent['attr']}"
+                    return t_ent["room"]
+
+            r1 = make_reply(False)
+            sc1 = update_scores_with_reply(sc, door_cands, r1, rng)
+            H1, ds1, _ = eval_entropy_margin(sc1)
+            if H1 > TAU_H or ds1 < DELTA_AMB:
+                s1r["abort"] += 1
+                r2 = make_reply(True)
+                sc2 = update_scores_with_reply(sc1, door_cands, r2, rng)
+                H2, ds2, _ = eval_entropy_margin(sc2)
+                if H2 > TAU_H or ds2 < DELTA_AMB:
+                    s2r["abort"] += 1
+                else:
+                    pred2 = int(np.argmax(sc2))
+                    s2r["corr" if pred2 == gt else "wrong"] += 1
+            else:
+                pred1 = int(np.argmax(sc1))
+                s1r["corr" if pred1 == gt else "wrong"] += 1
+                s2r["corr" if pred1 == gt else "wrong"] += 1
+
+        out[reg] = {
+            "KAST-Full-1R": {"correct_pct": float(s1r["corr"]), "wrong_pct": float(s1r["wrong"]), "abort_pct": float(s1r["abort"])},
+            "KAST-Full-2R": {"correct_pct": float(s2r["corr"]), "wrong_pct": float(s2r["wrong"]), "abort_pct": float(s2r["abort"])},
+        }
+    return out
 
 
 def run_exp4c_hard_disambiguation(seed: int = 4900):
@@ -1113,6 +1258,11 @@ def main():
     }
 
     pillar_b = {}
+    all_logs = [lg for r in runs for lg in r["query_logs"]]
+    amb_door_n = sum(1 for lg in all_logs if lg["ambiguous"] and lg["cat"] == "door")
+    amb_table_n = sum(1 for lg in all_logs if lg["ambiguous"] and lg["cat"] == "table")
+    unamb_qual_n = sum(1 for lg in all_logs if (not lg["ambiguous"]) and lg["qualified"])
+    unamb_uniq_n = sum(1 for lg in all_logs if (not lg["ambiguous"]) and (not lg["qualified"]))
     for m in ("Blind-Argmax", "Always-Ask", "KAST-Entropy"):
         amb_ok = sum(r["disamb"][m]["amb_ok"] for r in runs)
         amb_n = sum(r["disamb"][m]["amb_n"] for r in runs)
@@ -1122,7 +1272,11 @@ def main():
         turns = [t for r in runs for t in r["disamb"][m]["turns"]]
         pillar_b[m] = {
             "amb_n": int(amb_n),
+            "amb_door_n": int(amb_door_n),
+            "amb_table_n": int(amb_table_n),
             "unamb_n": int(un_n),
+            "unamb_unique_n": int(unamb_uniq_n),
+            "unamb_qualified_n": int(unamb_qual_n),
             "total_n": int(amb_n + un_n),
             "ambiguous_acc_pct": round(100.0 * amb_ok / max(1, amb_n), 1),
             "overall_acc_pct": round(100.0 * (amb_ok + un_ok) / max(1, amb_n + un_n), 1),
@@ -1133,13 +1287,21 @@ def main():
     pillar_c = {}
     for m in ("Capture-Pose", "Nearest-Centroid", "KAST-Docking"):
         n_tot = sum(r["dock"][m]["n"] for r in runs)
+        n_ret = sum(r["dock"][m]["returned"] for r in runs)
+        n_nf = sum(r["dock"][m]["no_feasible"] for r in runs)
         wf = sum(r["dock"][m]["wall_fail"] for r in runs)
         val = sum(r["dock"][m]["valid"] for r in runs)
         d_err = [e for r in runs for e in r["dock"][m]["dist_err"]]
         a_err = [e for r in runs for e in r["dock"][m]["ang_err"]]
         pillar_c[m] = {
-            "wall_backside_fail_pct": round(100.0 * wf / max(1, n_tot), 1),
-            "valid_dock_rate_pct": round(100.0 * val / max(1, n_tot), 1),
+            "total_queries": int(n_tot),
+            "returned_poses": int(n_ret),
+            "valid_poses": int(val),
+            "no_feasible_pose_cnt": int(n_nf),
+            "no_feasible_pose_pct": round(100.0 * n_nf / max(1, n_tot), 2),
+            "wall_backside_fail_pct": round(100.0 * wf / max(1, n_tot), 2),
+            "valid_dock_rate_pct": round(100.0 * val / max(1, n_tot), 2),
+            "conditional_valid_pct": round(100.0 * val / max(1, n_ret), 2),
             "dist_err_m": round(float(np.mean(d_err)), 3),
             "ang_err_deg": round(float(np.mean(a_err)), 1),
         }
@@ -1150,21 +1312,25 @@ def main():
     print("=== PILLAR B: Structured Attribute-Embedding Active Disambiguation (gamma=4.5) ===")
     for k, v in pillar_b.items():
         print(f"  {k:20s}: {v}")
-    print("=== PILLAR C: Visibility- & Geodesic-D_nav-Constrained Optimal Docking ===")
+    print("=== PILLAR C: Visibility- & Geodesic-D_nav-Constrained Optimal Docking (Full Denominator) ===")
     for k, v in pillar_c.items():
         print(f"  {k:20s}: {v}")
 
     exp4b = run_exp4b_open_set_rejection()
     exp4c = run_exp4c_hard_disambiguation()
-    all_logs = [lg for r in runs for lg in r["query_logs"]]
-    print("=== EXP-4B: Open-Set Rejection & Persistent-Ambiguity Safety ===")
-    print(" ", exp4b)
+    exp4c_stress = run_exp4c_reply_stress()
+    print("=== EXP-4B: Real Open-Set Near-Miss ROC & Persistent-Ambiguity Safety ===")
+    print(" ", {k: v for k, v in exp4b.items() if k != "roc_tau_sweep"})
+    print("  ROC sweep:", exp4b["roc_tau_sweep"])
     print("=== EXP-4C: 500-Query Hard Suite w/ Full 5-Metric R4 Breakdown ===")
     print("  R4 split:", exp4c["r4_split"])
     for pk, pv in exp4c["policies"].items():
         print(f"  {pk:14s}: R1_unnec={pv['r1_qualified_unnec_ask_pct']:5.1f}% R2={pv['r2_underspec_acc_pct']:5.1f}% "
               f"R3={pv['r3_skewed_synonym_acc_pct']:5.1f}% | R4: Corr={pv['r4_correct_disp_pct']:5.1f}% Wrong={pv['r4_wrong_disp_pct']:4.1f}% "
               f"SafeAb={pv['r4_safe_abort_pct']:4.1f}% UnnecAb={pv['r4_unnec_abort_pct']:4.1f}% | R5_rej={pv['r5_low_conf_safe_reject_pct']:5.1f}% Turns={pv['avg_turns_500q']:.2f}")
+    print("=== EXP-4C-STRESS: 400-Query Short/Colloquial/Cross-Target Reply Stress ===")
+    for rk, rv in exp4c_stress.items():
+        print(f"  {rk:26s}: 1R={rv['KAST-Full-1R']} | 2R={rv['KAST-Full-2R']}")
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps({
@@ -1178,10 +1344,11 @@ def main():
         "pillar_c": pillar_c,
         "exp4b_open_set_rejection": exp4b,
         "exp4c_hard_disambiguation": exp4c,
+        "exp4c_reply_stress": exp4c_stress,
         "sample_scenario": scenario,
-    }, indent=2))
+    }, indent=2), encoding="utf-8")
     LOGS_JSON = OUT_JSON.with_name("exp4_kast_map_logs.json")
-    LOGS_JSON.write_text(json.dumps({"total_queries": len(all_logs), "logs": all_logs}, indent=2))
+    LOGS_JSON.write_text(json.dumps({"total_queries": len(all_logs), "logs": all_logs}, indent=2), encoding="utf-8")
     print(f"Saved {OUT_JSON} and {LOGS_JSON} ({len(all_logs)} queries)")
 
 

@@ -1,5 +1,5 @@
 """
-Cross-platform table verifier for LuckRobot v1.1-paper reproducibility package.
+Cross-platform table verifier for LuckRobot v1.2-paper reproducibility package.
 Reads EXP-1..EXP-7 JSON artifacts directly (no hardcoded absolute paths) and prints
 every quantitative metric reported in Tables 4-13 of the Autonomous Robots manuscript.
 """
@@ -34,7 +34,7 @@ def main():
     d7_path = res_dir / "exp7_physical_jetson_audit.json"
     d7 = json.loads(d7_path.read_text(encoding="utf-8")) if d7_path.exists() else None
 
-    print("=== TABLE 4 (EXP-1 HS-ALOF: Recall / FalseClear / Ghosts / 3D TrajSafe A* / Consist / KiB) ===")
+    print("=== TABLE 4 (EXP-1 HS-ALOF: Recall / FalseClear / Ghosts / 2D A* 3D-Swept Safe / Consist / KiB) ===")
     for k in ["LiDAR-Only", "Naive-Merged-2D", "VoxelLayer-Decay", "VoxelLayer-Persistent",
               "HS-ALOF-NoObsClear", "HS-ALOF-Uncalib", "HS-ALOF"]:
         r = d1[k]
@@ -43,7 +43,7 @@ def main():
               f"FC={r['false_clear_rate']['mean']:5.1f}% | Gh={r['ghost_cells']['mean']:5.1f} | "
               f"3DSafe(A*)={r['collision_free_rate']['mean']:5.1f}% | Cons={cons:5.1f}% | Mem={r['mem_kb']['mean']:5.1f} KiB")
 
-    print("\n=== TABLE 6 (EXP-2 LIT-Explore Overall + Apt-2 Loop + Apt-4 DynRec) ===")
+    print("\n=== TABLE 6 (EXP-2 LIT-Explore Overall + Apt-2 Loop + Apt-4 DynRec + EXP-2B Warp Stress) ===")
     ha = d2.get("hungarian_audit", {})
     if ha:
         print(f"  Hungarian Audit (Apt-2): n={ha['n_loop_closures']}, acc={ha['match_acc_pct']:.1f}%, "
@@ -56,6 +56,10 @@ def main():
         print(f"  {k:20s} | Cov={ov['final_cov']['mean']:5.1f}% | R95={ov['reached_95_pct']:5.1f}% | "
               f"T95={ov['time_to_95']['mean']:5.1f}s | Len={ov['path_len_m']['mean']:5.1f}m | "
               f"Bk={ov['backtracks']['mean']:4.1f} | Apt2_R95={a2['reached_95_pct']:5.1f}% | Apt4_DynRec={a4['dyn_recovery_pct']:5.1f}%")
+    if "exp2b_reassoc_stress" in d2:
+        print("  EXP-2B Severe Loop-Closure Warp & Merge Stress (100 trials):")
+        for k, v in d2["exp2b_reassoc_stress"].items():
+            print(f"    {k:22s}: MatchAcc={v['room_match_acc_pct']:5.1f}% | DupColl={v['dup_collision_rate_pct']:4.1f}% | FalseCovLeak={v['false_covered_leak_pct']:5.1f}%")
 
     print("\n=== TABLE 7 (EXP-3 VP-DBSF at tau=0, 150, 250 ms) ===")
     for k in ["PP", "RPP", "DWB", "Ours-NoDelay", "Ours-NoCBF", "Ours-TOPP-CBF"]:
@@ -64,24 +68,33 @@ def main():
               f"150ms: {r150['cte_p50_cm']:5.2f}cm {r150['collision_free_pct']:5.1f}% {r150['mean_vel']:.2f}m/s | "
               f"250ms: {r250['cte_p50_cm']:5.2f}cm {r250['collision_free_pct']:5.1f}% {r250['mean_vel']:.2f}m/s")
 
-    print("\n=== TABLES 8 & 9 (EXP-4 / 4B / 4C KAST-Map) ===")
+    print("\n=== TABLES 8 & 9 (EXP-4 / 4B / 4C / 4C-Stress KAST-Map) ===")
     pa = d4["pillar_a"]["KAST-Map"]
     print(f"  Pillar A KAST-Map: {pa['vlm_frames']:.1f} frames (-{pa['token_reduction_pct']:.1f}% vs 2-cam, "
           f"-{pa['vs_single_rgb_save_pct']:.1f}% vs 1-cam), PostLC={pa['post_lc_err_cm']:.2f} cm, "
           f"F1={pa['cluster_f1_pct']:.1f}%, JSON={pa['actual_graph_json_kb']:.1f} KB, Total={pa['map_mb']:.2f} MB")
     for k, v in d4["pillar_b"].items():
-        print(f"  Pillar B {k:14s}: Amb={v['ambiguous_acc_pct']:5.1f}% | All={v['overall_acc_pct']:5.1f}% | "
-              f"Unnec={v['unnecessary_ask_pct']:5.1f}% | Turns={v['avg_turns']:.2f} (n={v['total_n']})")
+        print(f"  Pillar B {k:14s}: Amb={v['ambiguous_acc_pct']:5.1f}% (n={v['amb_n']}: {v.get('amb_door_n',0)}d+{v.get('amb_table_n',0)}t) | "
+              f"All={v['overall_acc_pct']:5.1f}% (n={v['total_n']}) | Unnec={v['unnecessary_ask_pct']:5.1f}% | Turns={v['avg_turns']:.2f}")
     for k, v in d4["pillar_c"].items():
-        print(f"  Pillar C {k:16s}: WallFail={v['wall_backside_fail_pct']:4.1f}% | Valid={v['valid_dock_rate_pct']:5.1f}% | "
-              f"Dist={v['dist_err_m']:.3f}m | Ang={v['ang_err_deg']:.1f}deg")
-    print(f"  EXP-4B Open-Set: {d4['exp4b_open_set_rejection']}")
+        print(f"  Pillar C {k:16s}: WallFail={v['wall_backside_fail_pct']:5.2f}% | Valid(All355)={v['valid_dock_rate_pct']:6.2f}% ({v.get('valid_poses',0)}/{v.get('total_queries',355)}) | "
+              f"CondValid={v.get('conditional_valid_pct', v['valid_dock_rate_pct']):6.2f}% | NoFeas={v.get('no_feasible_pose_pct',0.0):5.2f}% | Dist={v['dist_err_m']:.3f}m | Ang={v['ang_err_deg']:.1f}deg")
+    eb = d4["exp4b_open_set_rejection"]
+    print(f"  EXP-4B Open-Set ROC (@tau={eb['default_tau_reject']}): UnrelRej={eb['absent_unrelated_safe_reject_pct']:.1f}%, "
+          f"NearMissRej={eb['near_miss_distractor_safe_reject_pct']:.1f}% (FAR={eb['near_miss_far_pct']:.1f}%), "
+          f"ValidFRR={eb['valid_in_map_frr_pct']:.1f}%, PersistAbort={eb['persistent_ambig_kast_safe_abort_pct']:.1f}%")
     r4s = d4["exp4c_hard_disambiguation"]["r4_split"]
     print(f"  EXP-4C (R4 split: {r4s['clean_replies']} clean / {r4s['corrupted_replies']} corrupted):")
     for pol, v in d4["exp4c_hard_disambiguation"]["policies"].items():
         print(f"    {pol:15s} | R1={v['r1_qualified_unnec_ask_pct']:5.1f}% | R2={v['r2_underspec_acc_pct']:5.1f}% | "
               f"R3={v['r3_skewed_synonym_acc_pct']:5.1f}% | R4 C/W/SA/UA={v['r4_correct_disp_pct']:4.1f}/{v['r4_wrong_disp_pct']:4.1f}/{v['r4_safe_abort_pct']:4.1f}/{v['r4_unnec_abort_pct']:4.1f}% | "
               f"R5={v['r5_low_conf_safe_reject_pct']:5.1f}% | Turns={v['avg_turns_500q']:.2f}")
+    if "exp4c_reply_stress" in d4:
+        print("  EXP-4C-Stress (400 Realistic Reply-Stress Queries):")
+        for reg, vv in d4["exp4c_reply_stress"].items():
+            r1, r2 = vv["KAST-Full-1R"], vv["KAST-Full-2R"]
+            print(f"    {reg:28s} | 1R C/W/A={r1['correct_pct']:5.1f}/{r1['wrong_pct']:4.1f}/{r1['abort_pct']:4.1f}% | "
+                  f"2R C/W/A={r2['correct_pct']:5.1f}/{r2['wrong_pct']:4.1f}/{r2['abort_pct']:4.1f}%")
 
     print("\n=== TABLE 10 (EXP-5 Cerebrum ToolBatch + Streaming TTS) ===")
     for k, v in d5["tool_batch"].items():
@@ -92,17 +105,28 @@ def main():
           f"Stall@0.85={tts['rtf_contention_sweep']['0.85']['stall_1w_pct']:.1f}%->{tts['rtf_contention_sweep']['0.85']['stall_3w_pct']:.1f}%, "
           f"Stall@1.15={tts['rtf_contention_sweep']['1.15']['stall_1w_pct']:.1f}%->{tts['rtf_contention_sweep']['1.15']['stall_3w_pct']:.1f}%")
 
-    print("\n=== TABLES 11 & 12 (EXP-6A..6D) ===")
-    for k, v in d6["exp6a_e2e"].items():
-        print(f"  EXP-6A {k:24s}: Succ={v['success']:5.1f}% | Exp={v['fail_explore']:4.1f} | Amb={v['fail_ambig']:4.1f} | Wall={v['fail_wall_dock']:4.1f} | OH={v['fail_overhang']:4.1f} | Ctrl={v['fail_ctrl']:4.1f}")
+    print("\n=== TABLES 11 & 12 (EXP-6A Unified 150/200ms & EXP-6D Margin + a_eff Sweep) ===")
+    for lat_key in ("unified_150ms", "unified_200ms"):
+        if lat_key in d6["exp6a_e2e"]:
+            print(f"  EXP-6A [{lat_key}]:")
+            for k, v in d6["exp6a_e2e"][lat_key].items():
+                print(f"    {k:24s}: Succ={v['success']:5.1f}% | Exp={v['fail_explore']:4.1f} | Amb={v['fail_ambig']:4.1f} | Dock={v['fail_wall_dock']:4.1f} | OH={v['fail_overhang']:4.1f} | Ctrl={v['fail_ctrl']:4.1f}")
     for reg in ("in_assumption_H1_H3", "out_of_assumption_stress"):
         sub = d6["exp6d_highspeed_cbf"][reg]
         print(f"  EXP-6D [{reg}]:")
         for ctrl in ("RPP", "RPP-Tuned", "Ours-NoDelay", "Ours-TOPP-CBF"):
             c0, c150, c250 = sub[ctrl]["0"], sub[ctrl]["150"], sub[ctrl]["250"]
-            extra = f" H1&H3@250={c250.get('h1_and_h3_met')}" if "h1_and_h3_met" in c250 else ""
-            print(f"    {ctrl:14s} | Safe 0/150/250={c0['safe_pct']:5.1f}/{c150['safe_pct']:5.1f}/{c250['safe_pct']:5.1f}% | "
-                  f"v={c0['mean_v']:.3f}/{c150['mean_v']:.3f}/{c250['mean_v']:.3f} m/s{extra}")
+            extra = f" H1-H3@250={c250.get('h1_h2_h3_met')}" if "h1_h2_h3_met" in c250 else ""
+            print(f"    {ctrl:14s} | CF 0/150/250={c0['safe_pct']:5.1f}/{c150['safe_pct']:5.1f}/{c250['safe_pct']:5.1f}% | "
+                  f"Margin={c0['margin_ok_pct']:5.1f}/{c150['margin_ok_pct']:5.1f}/{c250['margin_ok_pct']:5.1f}% | "
+                  f"w250={c250['worst_clr_cm']:+6.2f}cm | v={c0['mean_v']:.3f}/{c150['mean_v']:.3f}/{c250['mean_v']:.3f} m/s{extra}")
+    if "aeff_sensitivity_sweep" in d6["exp6d_highspeed_cbf"]:
+        print("  EXP-6D [aeff_sensitivity_sweep]:")
+        for sk, sv in d6["exp6d_highspeed_cbf"]["aeff_sensitivity_sweep"].items():
+            o250 = sv["results"]["Ours-TOPP-CBF"]["250"]
+            r250 = sv["results"]["RPP-Tuned"]["250"]
+            print(f"    {sk:25s} | d_req={sv['d_sense_stat_250ms_m']:.3f}m | CF/M={o250['safe_pct']:.0f}/{o250['margin_ok_pct']:.0f}% | "
+                  f"w250={o250['worst_clr_cm']:+5.2f}cm | H1-H3={o250['h1_h2_h3_met']} | sp250={o250['mean_v']/r250['mean_v']:.2f}x")
 
     if d7 and "physical_braking_16bag_audit" in d7:
         br = d7["physical_braking_16bag_audit"]

@@ -1,22 +1,25 @@
 """
-EXP-6: Reviewer-2 Critical Stress Tests, Parameter Sensitivity & End-to-End Reliability Projection — Upgraded v3
-Fixes ALL math-code consistency critiques:
-  - Portable path resolution (works identically in experiments/ and paper_benchmarks/benchmarks/).
-  - EXP-6A: Parameterized directly from freshly generated EXP-1..EXP-4 JSONs (using real A* 3D
-    trajectory safety rate from EXP-1, fair Hungarian EXP-2, unified EXP-3, and structured EXP-4!).
-  - EXP-6B: Uses REAL structured attribute-embedding reply scoring & calibrated Eq. (8) gamma = 4.5
-    (NO hardcoded 0.97 Bernoulli shortcut!).
-  - EXP-6C: HS-ALOF Tier-2 valid-range background pass-through vs. relocation clear trade-off.
-  - EXP-6D: UNIFIED parameters matching Table 3, Theorem 1, and EXP-3:
-      R_ROBOT = 0.21 m, R_SAFE = 0.22 m, DT = 0.05 s (20 Hz), A_MAX = 0.85 m/s^2, A_EFF = 0.72 m/s^2,
-      tau_eff = tau_hat + DT, surface-to-surface clearance d_edge = (obs_x - R_OBS) - x.
-    EXPLICITLY SEPARATES AND REPORTS TWO REGIMES per AI Critique #4:
-      (1) in_assumption_H1_H3: 30 trials/tau where H1 (tau + DT <= tau_eff via conservative upper-bound
-          tau_hat in [1.00, 1.04]*tau_true), H2 (a_dec >= A_EFF), and H3 (surface reveal distance
-          d_edge >= R_safe + v0*tau_eff + v0^2/(2*A_EFF)) are verified 30/30 (100%) on every trial!
-      (2) out_of_assumption_stress: 30 trials/tau under tighter pop-ins (obs_x in [0.90, 1.02] m)
-          AND noisy +/-4% delay estimator (allowing H1 delay underestimation & H3 margin violation),
-          explicitly reporting exact H1, H3, and H1&H3 satisfaction counts alongside empirical safety!
+EXP-6: System Reliability Projection, Parameter Sensitivity, & High-Speed Braking Verification — v4 (v1.2-paper)
+Addresses ALL code-math and experimental rigor critiques:
+  1. EXP-6A (Unified Latency & Full Docking Reliability):
+     - Evaluates ALL four full-stack architectures at IDENTICAL latency — reporting BOTH unified 150 ms
+       AND unified 200 ms (fixing the v1.1 mismatch where two stacks read 150 ms and two read 200 ms).
+     - Incorporates EXP-4's complete docking failure rate (wall-backside fail + no-feasible-pose rate)
+       into the analytical Monte Carlo stage-compounding model.
+  2. EXP-6B (KAST-Map Sensitivity & VLM Noise Resilience):
+     - Calibrated Eq. (8) gamma = 4.5 reply update across tau_H in [0.15, 0.85], skewed 4-door ablation,
+       and 3-view VLM noise sweep.
+  3. EXP-6C (HS-ALOF Tier-2 Background Pass-Through vs. Relocation Latency).
+  4. EXP-6D (Theorem 1 Exact Verification, Out-of-Assumption Stress, & a_eff Sensitivity Sweep):
+     - Fixes the v1.1 tau = 0 ms delay-queue bug (delay_steps == 0 now applies zero pipeline queue lag
+       instead of max(1, 0) = 1 fake 50 ms step!), uses exact piecewise-constant-acceleration kinematics
+       (x += 0.5*(v_prev + v)*DT), and implements Theorem 1's latched active braking trigger strictly
+       before crossing the barrier boundary.
+     - Separately reports BOTH Collision-Free Rate (d_edge > R_robot = 0.21 m) AND Theorem-1
+       Safety-Margin Satisfaction Rate (d_edge >= R_safe = 0.22 m, i.e., >= 1.0 cm extra margin),
+       together with worst-case minimum clearance across all 30 trials and per-trial H1/H2/H3 verification.
+     - Adds an a_eff in {0.35, 0.50, 0.72} m/s^2 deceleration sensitivity sweep explicitly connecting
+       deployed physical end-to-end braking (0.265-0.340 m/s^2 -> 0.35 m/s^2) to simulation parameters.
 """
 
 import json
@@ -31,65 +34,74 @@ OUT_JSON = _RES_DIR / "exp6_stress_e2e.json"
 
 
 # ==============================================================================
-# EXP-6A: Multi-Stage Monte Carlo Reliability Projection (200 Missions/Stack)
+# EXP-6A: Analytical 200-Mission Monte Carlo Stage-Compounding Model
+#         Evaluated strictly at UNIFIED 150 ms AND UNIFIED 200 ms across all stacks,
+#         including BOTH wall-backside failures and no-feasible-pose docking aborts!
 # ==============================================================================
-def run_exp6a_e2e():
-    d1 = json.loads((_RES_DIR / "exp1_hsalof.json").read_text())["results"]
-    d2 = json.loads((_RES_DIR / "exp2_lit_explore.json").read_text())
-    d3 = json.loads((_RES_DIR / "exp3_topp_cbf.json").read_text())["sweep"]
-    d4 = json.loads((_RES_DIR / "exp4_kast_map.json").read_text())
+def _run_exp6a_at_latency(tau_key: str):
+    d1 = json.loads((_RES_DIR / "exp1_hsalof.json").read_text(encoding="utf-8"))["results"]
+    d2 = json.loads((_RES_DIR / "exp2_lit_explore.json").read_text(encoding="utf-8"))
+    d3 = json.loads((_RES_DIR / "exp3_topp_cbf.json").read_text(encoding="utf-8"))["sweep"]
+    d4 = json.loads((_RES_DIR / "exp4_kast_map.json").read_text(encoding="utf-8"))
 
     rng = np.random.default_rng(6001)
     N_MISSIONS = 200
 
+    nc_dock_fail = (d4["pillar_c"]["Nearest-Centroid"]["wall_backside_fail_pct"]
+                    + d4["pillar_c"]["Nearest-Centroid"].get("no_feasible_pose_pct", 0.0)) / 100.0
+    kd_dock_fail = (d4["pillar_c"]["KAST-Docking"]["wall_backside_fail_pct"]
+                    + d4["pillar_c"]["KAST-Docking"].get("no_feasible_pose_pct", 0.0)) / 100.0
+
     stacks = {
         "Nav2-Shared2D+Blind": {
             "explore_dyn_rec": d2["apartments"]["Apt4_DynamicDoor"]["Explore-Lite"]["dyn_recovery_pct"] / 100.0,
-            "explore_static_r95": np.mean([d2["apartments"][k]["Explore-Lite"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")]) / 100.0,
+            "explore_static_r95": float(np.mean([d2["apartments"][k]["Explore-Lite"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")])) / 100.0,
             "ambig_acc": d4["pillar_b"]["Blind-Argmax"]["ambiguous_acc_pct"] / 100.0,
             "unamb_acc": 0.96,
-            "wall_fail": d4["pillar_c"]["Nearest-Centroid"]["wall_backside_fail_pct"] / 100.0,
+            "dock_fail": nc_dock_fail,
             "overhang_safe": d1["Naive-Merged-2D"]["collision_free_rate"]["mean"] / 100.0,
-            "ctrl_safe_150": d3["DWB"]["150"]["collision_free_pct"] / 100.0,
+            "ctrl_safe": d3["DWB"][tau_key]["collision_free_pct"] / 100.0,
         },
         "HOVSG-Style+Nav2-Voxel": {
             "explore_dyn_rec": d2["apartments"]["Apt4_DynamicDoor"]["FAEL-2D"]["dyn_recovery_pct"] / 100.0,
-            "explore_static_r95": np.mean([d2["apartments"][k]["FAEL-2D"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")]) / 100.0,
+            "explore_static_r95": float(np.mean([d2["apartments"][k]["FAEL-2D"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")])) / 100.0,
             "ambig_acc": d4["pillar_b"]["Blind-Argmax"]["ambiguous_acc_pct"] / 100.0,
             "unamb_acc": 0.97,
-            "wall_fail": d4["pillar_c"]["Nearest-Centroid"]["wall_backside_fail_pct"] / 100.0,
+            "dock_fail": nc_dock_fail,
             "overhang_safe": d1["VoxelLayer-Decay"]["collision_free_rate"]["mean"] / 100.0,
-            "ctrl_safe_150": d3["RPP"]["150"]["collision_free_pct"] / 100.0,
+            "ctrl_safe": d3["RPP"][tau_key]["collision_free_pct"] / 100.0,
         },
         "LuckRobot-NoCoDesign": {
             "explore_dyn_rec": d2["apartments"]["Apt4_DynamicDoor"]["LIT-NoOcclusionFSM"]["dyn_recovery_pct"] / 100.0,
-            "explore_static_r95": np.mean([d2["apartments"][k]["LIT-NoOcclusionFSM"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")]) / 100.0,
+            "explore_static_r95": float(np.mean([d2["apartments"][k]["LIT-NoOcclusionFSM"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")])) / 100.0,
             "ambig_acc": d4["pillar_b"]["Blind-Argmax"]["ambiguous_acc_pct"] / 100.0,
             "unamb_acc": 0.98,
-            "wall_fail": d4["pillar_c"]["Nearest-Centroid"]["wall_backside_fail_pct"] / 100.0,
+            "dock_fail": nc_dock_fail,
             "overhang_safe": d1["HS-ALOF"]["collision_free_rate"]["mean"] / 100.0,
-            "ctrl_safe_150": d3["Ours-NoDelay"]["200"]["collision_free_pct"] / 100.0,
+            "ctrl_safe": d3["Ours-NoDelay"][tau_key]["collision_free_pct"] / 100.0,
         },
         "LuckRobot-Full (Ours)": {
             "explore_dyn_rec": d2["apartments"]["Apt4_DynamicDoor"]["LIT-Explore"]["dyn_recovery_pct"] / 100.0,
-            "explore_static_r95": np.mean([d2["apartments"][k]["LIT-Explore"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")]) / 100.0,
+            "explore_static_r95": float(np.mean([d2["apartments"][k]["LIT-Explore"]["reached_95_pct"] for k in ("Apt1_Compact2BR", "Apt2_Large3BRLoop", "Apt3_BranchedDuplex")])) / 100.0,
             "ambig_acc": d4["pillar_b"]["KAST-Entropy"]["ambiguous_acc_pct"] / 100.0,
             "unamb_acc": 0.99,
-            "wall_fail": d4["pillar_c"]["KAST-Docking"]["wall_backside_fail_pct"] / 100.0,
+            "dock_fail": kd_dock_fail,
             "overhang_safe": d1["HS-ALOF"]["collision_free_rate"]["mean"] / 100.0,
-            "ctrl_safe_150": d3["Ours-TOPP-CBF"]["200"]["collision_free_pct"] / 100.0,
+            "ctrl_safe": d3["Ours-TOPP-CBF"][tau_key]["collision_free_pct"] / 100.0,
         },
     }
 
-    missions = []
-    for _ in range(N_MISSIONS):
-        missions.append({
+    missions = [
+        {
             "target_in_dyn_room": rng.random() < 0.25,
             "is_ambiguous": rng.random() < 0.60,
             "near_overhang": rng.random() < 0.45,
-        })
+        }
+        for _ in range(N_MISSIONS)
+    ]
 
     out = {}
+    print(f"\n[EXP-6A | Unified tau={tau_key} ms] Analytical 200-Mission Monte Carlo Projection (incl. no-feasible-pose dock):")
     for sname, p in stacks.items():
         counts = {"success": 0, "fail_explore": 0, "fail_ambig": 0, "fail_wall_dock": 0, "fail_overhang": 0, "fail_ctrl": 0}
         for m in missions:
@@ -99,23 +111,28 @@ def run_exp6a_e2e():
             p_id = p["ambig_acc"] if m["is_ambiguous"] else p["unamb_acc"]
             if rng.random() > p_id:
                 counts["fail_ambig"] += 1; continue
-            if rng.random() < p["wall_fail"]:
+            if rng.random() < p["dock_fail"]:
                 counts["fail_wall_dock"] += 1; continue
             if m["near_overhang"] and (rng.random() > p["overhang_safe"]):
                 counts["fail_overhang"] += 1; continue
-            if rng.random() > p["ctrl_safe_150"]:
+            if rng.random() > p["ctrl_safe"]:
                 counts["fail_ctrl"] += 1; continue
             counts["success"] += 1
 
         pcts = {k: round(100.0 * v / N_MISSIONS, 1) for k, v in counts.items()}
         out[sname] = pcts
-        print(f"[EXP-6A] {sname:24s} | Success={pcts['success']:5.1f}% | ExpF={pcts['fail_explore']:4.1f}% AmbF={pcts['fail_ambig']:4.1f}% WallF={pcts['fail_wall_dock']:4.1f}% OHF={pcts['fail_overhang']:4.1f}% CtrlF={pcts['fail_ctrl']:4.1f}%")
+        print(f"  {sname:24s} | Success={pcts['success']:5.1f}% | ExpF={pcts['fail_explore']:4.1f}% AmbF={pcts['fail_ambig']:4.1f}% DockF={pcts['fail_wall_dock']:4.1f}% OHF={pcts['fail_overhang']:4.1f}% CtrlF={pcts['fail_ctrl']:4.1f}%")
     return out
+
+
+def run_exp6a_e2e():
+    res_150 = _run_exp6a_at_latency("150")
+    res_200 = _run_exp6a_at_latency("200")
+    return {"unified_150ms": res_150, "unified_200ms": res_200}
 
 
 # ==============================================================================
 # EXP-6B: KAST-Map Entropy Sensitivity Sweep, Policy Ablation & VLM Noise Stress
-# (Uses calibrated Eq. 8 gamma=4.5 reply update rather than hardcoded 0.97!)
 # ==============================================================================
 def run_exp6b_sensitivity():
     rng = np.random.default_rng(6002)
@@ -128,7 +145,6 @@ def run_exp6b_sensitivity():
         if is_amb:
             scores = rng.uniform(0.76, 0.86, size=3)
             gt_idx = int(rng.integers(0, 3))
-            # Simulated explicit reply similarity (3% ASR slip rate -> flat sims; 97% clear -> target sim ~ 0.92)
             if rng.random() < 0.03:
                 rep_sim = rng.uniform(0.15, 0.25, size=3)
             else:
@@ -211,7 +227,7 @@ def run_exp6b_sensitivity():
             "kast_multiview_entity_acc": round(100.0 * mv_ok / 500.0, 1),
         }
 
-    print("[EXP-6B] Tau_H Sweep:", tau_sweep)
+    print("\n[EXP-6B] Tau_H Sweep:", tau_sweep)
     print("[EXP-6B] Policy Ablation:", policy_ablation)
     print("[EXP-6B] VLM Noise Sweep:", vlm_sweep)
     return {"tau_sweep": tau_sweep, "policy_ablation": policy_ablation, "vlm_noise_sweep": vlm_sweep}
@@ -250,137 +266,202 @@ def run_exp6c_relocation():
             "dropout_false_clear_pct": round(100.0 * false_clears / 400.0, 2),
             "relocation_clear_s": round(float(np.mean(clear_latencies)), 2),
         }
-    print("[EXP-6C] HS-ALOF N_clear Trade-Off:", out)
+    print("\n[EXP-6C] HS-ALOF N_clear Trade-Off:", out)
     return out
 
 
 # ==============================================================================
-# EXP-6D: High-Speed Blind-Corner Stress Test (Unified Parameters + H1-H3 Audit!)
-# Strictly splits:
-#   (A) Theorem-1 Compliant Regime (H1, H2, H3 satisfied on 30/30 trials per tau),
-#   (B) Out-of-Assumption Stress Regime (tighter pop-in + +/-4% delay estimation jitter,
-#       explicitly reporting H1, H3, and H1&H3 satisfaction counts alongside safety!).
+# EXP-6D: Exact Theorem-1 Verification, Out-of-Assumption Stress & a_eff Sweep
 # ==============================================================================
-def _run_exp6d_regime(regime: str):
+def _vcbf(d_edge: float, r_safe: float, t_bar: float, a_eff: float) -> float:
+    d_avail = max(0.0, d_edge - r_safe)
+    return max(0.0, -t_bar * a_eff + math.sqrt(max(0.0, (t_bar * a_eff) ** 2 + 2.0 * a_eff * d_avail)))
+
+
+def _run_exp6d_regime(regime: str, v_max: float = 0.75, a_eff: float = 0.72, a_max: float = 0.85,
+                      methods=None, taus=None):
     DT = 0.05
     R_ROBOT = 0.21
     R_OBS = 0.16
-    R_SAFE = 0.22   # UNIFIED with Table 3, Theorem 1, and EXP-3!
-    V_MAX = 0.75
-    A_MAX = 0.85    # UNIFIED with EXP-3!
-    A_EFF = 0.72    # UNIFIED with Table 3, Theorem 1, and EXP-3!
-
-    taus = [0, 50, 100, 150, 200, 250]
-    methods = ["Pure-Pursuit", "RPP", "RPP-Tuned", "Ours-NoDelay", "Ours-NoCBF", "Ours-TOPP-CBF"]
+    R_SAFE = 0.22
+    if taus is None:
+        taus = [0, 50, 100, 150, 200, 250]
+    if methods is None:
+        methods = ["Pure-Pursuit", "RPP", "RPP-Tuned", "Ours-NoDelay", "Ours-NoCBF", "Ours-TOPP-CBF"]
     out = {m: {} for m in methods}
+
+    # Minimum static reveal horizon at worst-case tau=250 ms (+4% conservative tau_hat = 0.26 s -> tau_eff=0.31 s)
+    d_worst_in_assump = R_SAFE + v_max * (0.25 * 1.04 + DT) + (v_max ** 2) / (2.0 * a_eff)
 
     for m in methods:
         for tau_ms in taus:
-            rng = np.random.default_rng((6400 if regime == "in_assumption" else 7400) + tau_ms)
+            rng = np.random.default_rng((6400 if regime == "in_assumption" else 7400) + tau_ms + int(round(a_eff * 100)))
             tau_true = tau_ms / 1000.0
             delay_steps = int(round(tau_true / DT))
-            safe_cnt = 0
-            h1_cnt, h3_cnt, h13_cnt = 0, 0, 0
+
+            coll_free_cnt = 0
+            margin_ok_cnt = 0  # Strict Theorem-1 invariant: min(d_edge) >= R_SAFE (extra >= 1.0 cm!)
+            h1_cnt, h2_cnt, h3_cnt, all_prem_cnt = 0, 0, 0, 0
             min_clrs, mean_vs = [], []
 
             for _ in range(30):
                 x = 0.0
-                v = V_MAX * rng.uniform(0.92, 1.0)
+                v = v_max * rng.uniform(0.92, 1.0)
                 if regime == "in_assumption":
-                    # Strictly H1-compliant upper-bound estimator & H3-compliant surface reveal distance!
+                    # Conservative upper-bound latency estimator (satisfies H1 strictly for every tau >= 0!)
                     tau_hat = tau_true * rng.uniform(1.00, 1.04) if m in ("Ours-TOPP-CBF", "Ours-NoCBF") else 0.0
                     tau_eff = (tau_hat + DT) if m == "Ours-TOPP-CBF" else 0.0
-                    # Surface distance d_edge_init in [0.86, 0.98] m -> obs_x in [1.02, 1.14] m
-                    # At worst-case v=0.75, tau_eff=0.31 s, A_EFF=0.72, R_SAFE=0.22: d_sense = 0.22+0.2325+0.3906 = 0.843 m <= 0.86 m!
-                    d_edge_init = rng.uniform(0.86, 0.98)
+                    d_lo = max(0.86, d_worst_in_assump + 0.015)
+                    d_edge_init = rng.uniform(d_lo, d_lo + 0.12)
                     obs_x = d_edge_init + R_OBS
                 else:
-                    # Out-of-assumption stress: tighter reveal (obs_x in [0.90, 1.02] m -> surface [0.74, 0.86] m)
-                    # AND symmetric +/-4% delay estimator (allowing delay underestimation violating H1!)
+                    # Out-of-assumption stress: tighter reveal (obs_x in [0.90, 1.02] m) + +/-4% delay jitter
                     tau_hat = tau_true * rng.uniform(0.96, 1.04) if m in ("Ours-TOPP-CBF", "Ours-NoCBF") else 0.0
                     tau_eff = (tau_hat + DT) if m == "Ours-TOPP-CBF" else 0.0
                     obs_x = rng.uniform(0.90, 1.02)
                     d_edge_init = obs_x - R_OBS
 
-                # Exact Theorem 1 Hypothesis Audit at detection instant t_0!
+                # Exact Theorem-1 initial detection-instant hypotheses (H1, H2, H3)
                 h1_ok = (tau_true + DT <= tau_eff + 1e-12) if m == "Ours-TOPP-CBF" else False
-                d_req_h3 = R_SAFE + v * tau_eff + (v ** 2) / (2.0 * A_EFF)
-                h3_ok = (d_edge_init >= d_req_h3) if m == "Ours-TOPP-CBF" else False
-                h1_cnt += int(h1_ok)
-                h3_cnt += int(h3_ok)
-                h13_cnt += int(h1_ok and h3_ok)
+                h2_ok = (a_max >= a_eff - 1e-12)
+                d_req_h3 = R_SAFE + v * tau_eff + (v ** 2) / (2.0 * a_eff)
+                h3_ok = (d_edge_init >= d_req_h3 - 1e-12) if m == "Ours-TOPP-CBF" else False
 
-                q_cmd = deque([v] * max(1, delay_steps))
+                # FIXED delay queue: exact delay_steps elements (ZERO fake delay when tau_ms == 0!)
+                q_cmd = deque([v] * delay_steps) if delay_steps > 0 else None
                 collided = False
+                margin_violated = False
+                braking_latched = False
                 min_c = 10.0
                 vs_tr = []
-                for _ in range(120):
+                # Exact Theorem-1 trajectory-wide verification flags (H1, H2, H3)
+                v_peak_brake = v
+                h2_no_overshoot = True
+                h3_at_brake_ok = h3_ok
+
+                for _ in range(160):
                     d_edge = (obs_x - R_OBS) - x
-                    clr = d_edge - R_ROBOT
+                    clr = d_edge - R_ROBOT  # Robot-surface clearance; R_SAFE corresponds to clr >= 0.01 m (1.0 cm)
                     min_c = min(min_c, clr)
                     vs_tr.append(v)
                     if clr <= 0.0:
                         collided = True
+                        margin_violated = True
                         break
-                    if v < 0.01:
+                    if d_edge < R_SAFE - 1e-9:
+                        margin_violated = True
+                    if v < 0.005:
                         break
-                    if m == "Pure-Pursuit":
-                        v_cmd = 0.0 if d_edge < 0.40 else V_MAX
-                    elif m == "RPP":
-                        v_cmd = V_MAX * max(0.0, (d_edge - R_ROBOT - 0.04) / 0.47) if d_edge < 0.72 else V_MAX
-                    elif m == "RPP-Tuned":
-                        v_cmd = V_MAX * max(0.0, (d_edge - R_ROBOT - 0.10) / 0.74) if d_edge < 1.05 else V_MAX
-                    elif m == "Ours-NoCBF":
-                        v_cmd = 0.0 if (d_edge - v * tau_hat) < 0.44 else V_MAX
-                    else:  # Ours-TOPP-CBF (tau_eff = tau_hat + DT) and Ours-NoDelay (tau_eff = 0.0)
-                        d_avail = max(0.0, d_edge - R_SAFE)
-                        t_bar = tau_eff
-                        v_cbf = max(0.0, -t_bar * A_EFF + math.sqrt(max(0.0, (t_bar * A_EFF) ** 2 + 2.0 * A_EFF * d_avail)))
-                        v_cmd = min(V_MAX, v_cbf)
-                        if v_cbf < v * 0.99:
-                            v_cmd = 0.0  # Active stopping maneuver per Theorem 1!
 
-                    q_cmd.append(v_cmd)
-                    v_del = q_cmd.popleft()
-                    v += float(np.clip(v_del - v, -A_MAX * DT, A_MAX * DT))
-                    v = max(0.0, v)
-                    x += v * DT
+                    if m == "Pure-Pursuit":
+                        v_cmd = 0.0 if d_edge < 0.40 else v_max
+                    elif m == "RPP":
+                        v_cmd = v_max * max(0.0, (d_edge - R_ROBOT - 0.04) / 0.47) if d_edge < 0.72 else v_max
+                    elif m == "RPP-Tuned":
+                        taper_start = max(1.05, d_worst_in_assump + 0.21)
+                        v_cmd = v_max * max(0.0, (d_edge - R_ROBOT - 0.10) / max(0.30, taper_start - R_ROBOT - 0.10)) if d_edge < taper_start else v_max
+                    elif m == "Ours-NoCBF":
+                        v_cmd = 0.0 if (d_edge - v * tau_hat) < 0.44 else v_max
+                    else:  # Ours-TOPP-CBF (tau_eff = tau_hat + DT) and Ours-NoDelay (tau_eff = 0.0)
+                        if braking_latched:
+                            v_cmd = 0.0
+                        else:
+                            # Discrete-time Theorem-1 active stopping trigger:
+                            # Predict 1-step-ahead distance under worst-case pending speed; latch v_cmd = 0
+                            # strictly BEFORE crossing the barrier boundary!
+                            v_peak_q = max([v] + (list(q_cmd) if q_cmd is not None else []))
+                            v_cbf_now = _vcbf(d_edge, R_SAFE, tau_eff, a_eff)
+                            v_cbf_next = _vcbf(d_edge - v_peak_q * DT, R_SAFE, tau_eff, a_eff)
+                            if (v_cbf_now <= v_peak_q + 1e-9) or (v_cbf_next <= v_peak_q + 1e-9):
+                                braking_latched = True
+                                v_cmd = 0.0
+                                v_peak_brake = v_peak_q
+                                if m == "Ours-TOPP-CBF":
+                                    d_req_trig = R_SAFE + v_peak_q * tau_eff + (v_peak_q ** 2) / (2.0 * a_eff)
+                                    h3_at_brake_ok = h3_at_brake_ok and (d_edge >= d_req_trig - 1e-9)
+                            else:
+                                # Never enqueue a higher command that would violate next-step H3!
+                                v_cmd = min(v_max, v_cbf_next)
+
+                    if q_cmd is None:
+                        v_del = v_cmd
+                    else:
+                        q_cmd.append(v_cmd)
+                        v_del = q_cmd.popleft()
+
+                    v_prev = v
+                    v_new = max(0.0, v_prev + float(np.clip(v_del - v_prev, -a_max * DT, a_max * DT)))
+                    if braking_latched and v_new > v_peak_brake + 1e-9:
+                        h2_no_overshoot = False
+                    # Exact piecewise-constant-acceleration kinematics over [t, t+DT] (zero Euler bias!)
+                    x += 0.5 * (v_prev + v_new) * DT
+                    v = v_new
 
                 if not collided:
-                    safe_cnt += 1
+                    coll_free_cnt += 1
+                if not margin_violated:
+                    margin_ok_cnt += 1
+                h1_cnt += int(h1_ok)
+                h2_cnt += int(h2_ok and h2_no_overshoot)
+                h3_cnt += int(h3_ok and h3_at_brake_ok)
+                all_prem_cnt += int(h1_ok and h2_ok and h2_no_overshoot and h3_ok and h3_at_brake_ok)
                 min_clrs.append(min_c * 100.0)
                 mean_vs.append(float(np.mean(vs_tr)))
 
             entry = {
-                "safe_pct": round(100.0 * safe_cnt / 30.0, 1),
-                "min_clr_cm": round(float(np.mean(min_clrs)), 2),
+                "safe_pct": round(100.0 * coll_free_cnt / 30.0, 1),            # Collision-Free Rate (d > R_robot)
+                "margin_ok_pct": round(100.0 * margin_ok_cnt / 30.0, 1),       # Theorem-1 Margin Rate (d >= R_safe)
+                "below_rsafe_cnt": int(30 - margin_ok_cnt),
+                "min_clr_cm": round(float(np.mean(min_clrs)), 2),              # Mean min clearance
+                "worst_clr_cm": round(float(np.min(min_clrs)), 3),             # Worst-case min clearance across 30 trials
                 "mean_v": round(float(np.mean(mean_vs)), 3),
             }
             if m == "Ours-TOPP-CBF":
                 entry["h1_met"] = f"{h1_cnt}/30"
+                entry["h2_met"] = f"{h2_cnt}/30"
                 entry["h3_met"] = f"{h3_cnt}/30"
-                entry["h1_and_h3_met"] = f"{h13_cnt}/30"
+                entry["h1_h2_h3_met"] = f"{all_prem_cnt}/30"
             out[m][str(tau_ms)] = entry
 
-    print(f"\n[EXP-6D | {regime}] High-Speed (0.75 m/s) Blind-Corner Stress Test (R_safe=0.22, A_eff=0.72):")
+    print(f"\n[EXP-6D | {regime} | v={v_max} a_eff={a_eff} a_max={a_max}]:")
     for m in methods:
-        row = " | ".join(f"{t}ms:{out[m][str(t)]['safe_pct']:5.1f}%" for t in taus)
+        row = " | ".join(
+            f"{t}ms:CF={out[m][str(t)]['safe_pct']:5.1f}%,M={out[m][str(t)]['margin_ok_pct']:5.1f}%(w={out[m][str(t)]['worst_clr_cm']:+.2f}cm)"
+            for t in (0, 150, 250) if t in taus
+        )
         extra = ""
-        if m == "Ours-TOPP-CBF":
-            e250 = out[m]["250"]
-            extra = f" [250ms H1={e250['h1_met']} H3={e250['h3_met']} H1&H3={e250['h1_and_h3_met']}]"
+        if m == "Ours-TOPP-CBF" and "0" in out[m] and "250" in out[m]:
+            extra = f" [0ms:{out[m]['0']['h1_h2_h3_met']} 250ms:{out[m]['250']['h1_h2_h3_met']}]"
         print(f"  {m:15s}: {row}{extra}")
     return out
 
 
 def run_exp6d_highspeed_cbf():
-    in_assump = _run_exp6d_regime("in_assumption")
-    out_stress = _run_exp6d_regime("out_of_assumption_stress")
-    # Keep top-level keys compatible with figure scripts while preserving both audited regimes!
+    in_assump = _run_exp6d_regime("in_assumption", v_max=0.75, a_eff=0.72, a_max=0.85)
+    out_stress = _run_exp6d_regime("out_of_assumption_stress", v_max=0.75, a_eff=0.72, a_max=0.85)
+
+    # Deceleration sensitivity sweep bridging physical deployed a_eff=0.35 m/s^2 (v=0.40 m/s) to sim 0.72 m/s^2 (v=0.75 m/s)
+    aeff_sweep = {}
+    configs = [
+        ("phys_0.35_at_0.40mps", 0.40, 0.35, 0.42),   # Deployed physical LuckFollowPath envelope (0.35 m/s^2 @ 0.40 m/s)
+        ("smoother_0.50_at_0.75mps", 0.75, 0.50, 0.60),
+        ("sim_0.72_at_0.75mps", 0.75, 0.72, 0.85),
+    ]
+    for label, vmax, aeff, amax in configs:
+        sub = _run_exp6d_regime("in_assumption", v_max=vmax, a_eff=aeff, a_max=amax,
+                                methods=["RPP-Tuned", "Ours-TOPP-CBF"], taus=[0, 150, 250])
+        d_req_250 = round(0.22 + vmax * (0.25 * 1.04 + 0.05) + (vmax ** 2) / (2.0 * aeff), 3)
+        aeff_sweep[label] = {
+            "v_max_mps": vmax, "a_eff_ms2": aeff, "a_max_ms2": amax,
+            "d_sense_stat_250ms_m": d_req_250,
+            "results": sub,
+        }
+
     return {
         "unified_params": {"DT": 0.05, "R_ROBOT": 0.21, "R_OBS": 0.16, "R_SAFE": 0.22, "V_MAX": 0.75, "A_MAX": 0.85, "A_EFF": 0.72},
         "in_assumption_H1_H3": in_assump,
         "out_of_assumption_stress": out_stress,
+        "aeff_sensitivity_sweep": aeff_sweep,
     }
 
 
@@ -395,8 +476,8 @@ def main():
         "exp6b_sensitivity": e6b,
         "exp6c_relocation": e6c,
         "exp6d_highspeed_cbf": e6d,
-    }, indent=2))
-    print(f"Saved {OUT_JSON}")
+    }, indent=2), encoding="utf-8")
+    print(f"\nSaved {OUT_JSON}")
 
 
 if __name__ == "__main__":
