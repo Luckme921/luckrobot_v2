@@ -1,0 +1,102 @@
+{
+  "tool_batch": {
+    "1": {
+      "seq_mean_ms": 350.1,
+      "seq_std_ms": 272.2,
+      "batch_mean_ms": 356.1,
+      "batch_std_ms": 272.2,
+      "speedup_x": 0.98,
+      "unsafe_race_pct": 0.0,
+      "batch_race_pct": 0.0
+    },
+    "2": {
+      "seq_mean_ms": 482.0,
+      "seq_std_ms": 225.2,
+      "batch_mean_ms": 365.3,
+      "batch_std_ms": 109.3,
+      "speedup_x": 1.32,
+      "unsafe_race_pct": 33.0,
+      "batch_race_pct": 0.0
+    },
+    "3": {
+      "seq_mean_ms": 868.3,
+      "seq_std_ms": 260.6,
+      "batch_mean_ms": 540.5,
+      "batch_std_ms": 211.4,
+      "speedup_x": 1.61,
+      "unsafe_race_pct": 40.0,
+      "batch_race_pct": 0.0
+    },
+    "4": {
+      "seq_mean_ms": 1152.0,
+      "seq_std_ms": 193.2,
+      "batch_mean_ms": 607.3,
+      "batch_std_ms": 178.9,
+      "speedup_x": 1.9,
+      "unsafe_race_pct": 50.0,
+      "batch_race_pct": 0.0
+    }
+  },
+  "streaming_tts": {
+    "blocking_ttfa_ms": {
+      "mean": 2543.8,
+      "std": 236.3
+    },
+    "chunked_1w_ttfa_ms": {
+      "mean": 1486.7,
+      "std": 389.7
+    },
+    "stream_3w_ttfa_ms": {
+      "mean": 1486.7,
+      "std": 389.7
+    },
+    "ttfa_reduction_pct": 41.6,
+    "stall_rate_1w_pct": 0.0,
+    "stall_rate_3w_pct": 0.0,
+    "rtf_contention_sweep": {
+      "0.24": {
+        "stall_1w_pct": 0.0,
+        "stall_3w_pct": 0.0
+      },
+      "0.55": {
+        "stall_1w_pct": 8.3,
+        "stall_3w_pct": 0.0
+      },
+      "0.85": {
+        "stall_1w_pct": 37.5,
+        "stall_3w_pct": 0.0
+      },
+      "1.15": {
+        "stall_1w_pct": 62.5,
+        "stall_3w_pct": 10.8
+      }
+    },
+    "naive_decimal_corrupt_pct": 100.0,
+    "safe_decimal_corrupt_pct": 0.0
+  },
+  "pipeline_breakdown": {
+    "local_fast_path_ms": {
+      "Silero_VAD_Endpoint": 120.0,
+      "Lucky_KWS_SenseVoice": 165.0,
+      "InteractionGate_Local": 8.0,
+      "Local_Action_Exec": 42.0,
+      "Total_ms": 335.0
+    },
+    "cloud_semantic_batch_ms": {
+      "Silero_VAD_Endpoint": 120.0,
+      "Lucky_KWS_SenseVoice": 165.0,
+      "Cloud_LLM_ToolPlan": 610.0,
+      "ToolBatch_3Act_Concurrent": 540.5,
+      "Stream_3W_TTS_TTFA": 1486.7
+    },
+    "hardware_verified_memory": {
+      "cerebellum_total_gib": 8.0,
+      "cerebellum_nav_used_gib": 4.1,
+      "cerebellum_nav_free_gib": 3.9,
+      "cuvslam_bypass_delta_gib": 0.7,
+      "cerebrum_total_gib": 8.0,
+      "cerebrum_edge_audio_vision_used_gib": 4.3,
+      "cerebrum_free_gib": 3.7
+    }
+  }
+}

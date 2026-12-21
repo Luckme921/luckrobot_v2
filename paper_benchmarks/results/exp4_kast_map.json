@@ -1,0 +1,195 @@
+{
+  "pillar_a": {
+    "Fixed-Dual-Stereo": {
+      "vlm_frames": 610.0,
+      "token_reduction_pct": 0.0,
+      "post_lc_err_cm": 21.88,
+      "map_mb": 20.85
+    },
+    "Fixed-Single-RGB": {
+      "vlm_frames": 305.0,
+      "token_reduction_pct": 50.0,
+      "post_lc_err_cm": 21.88,
+      "map_mb": 10.42
+    },
+    "KAST-Map": {
+      "vlm_frames": 66.0,
+      "token_reduction_pct": 89.2,
+      "vs_single_rgb_save_pct": 78.4,
+      "post_lc_err_cm": 3.66,
+      "cluster_f1_pct": 100.0,
+      "map_mb": 2.27
+    }
+  },
+  "pillar_b": {
+    "Blind-Argmax": {
+      "amb_n": 200,
+      "unamb_n": 200,
+      "total_n": 400,
+      "ambiguous_acc_pct": 28.0,
+      "overall_acc_pct": 64.0,
+      "unnecessary_ask_pct": 0.0,
+      "avg_turns": 1.0
+    },
+    "Always-Ask": {
+      "amb_n": 200,
+      "unamb_n": 200,
+      "total_n": 400,
+      "ambiguous_acc_pct": 98.0,
+      "overall_acc_pct": 99.0,
+      "unnecessary_ask_pct": 100.0,
+      "avg_turns": 2.0
+    },
+    "KAST-Entropy": {
+      "amb_n": 200,
+      "unamb_n": 200,
+      "total_n": 400,
+      "ambiguous_acc_pct": 95.5,
+      "overall_acc_pct": 97.8,
+      "unnecessary_ask_pct": 0.0,
+      "avg_turns": 1.5
+    }
+  },
+  "pillar_c": {
+    "Capture-Pose": {
+      "wall_backside_fail_pct": 0.0,
+      "valid_dock_rate_pct": 61.2,
+      "dist_err_m": 0.504,
+      "ang_err_deg": 21.1
+    },
+    "Nearest-Centroid": {
+      "wall_backside_fail_pct": 19.5,
+      "valid_dock_rate_pct": 80.5,
+      "dist_err_m": 0.153,
+      "ang_err_deg": 1.1
+    },
+    "KAST-Docking": {
+      "wall_backside_fail_pct": 0.0,
+      "valid_dock_rate_pct": 100.0,
+      "dist_err_m": 0.05,
+      "ang_err_deg": 1.1
+    }
+  },
+  "exp4b_open_set_rejection": {
+    "absent_empty_c_safe_reject_pct": 100.0,
+    "low_conf_single_blind_false_dispatch_pct": 100.0,
+    "low_conf_single_kast_safe_reject_pct": 100.0,
+    "persistent_ambig_blind_wrong_dispatch_pct": 76.0,
+    "persistent_ambig_kast_safe_abort_pct": 100.0
+  },
+  "exp4c_hard_disambiguation": {
+    "Blind-Argmax": {
+      "r1_qualified_unnec_ask_pct": 0.0,
+      "r2_underspec_acc_pct": 25.0,
+      "r3_skewed_synonym_acc_pct": 42.0,
+      "r4_noisy_asr_wrong_disp_pct": 71.0,
+      "r4_noisy_asr_safe_or_ok_pct": 29.0,
+      "r5_low_conf_safe_reject_pct": 0.0,
+      "avg_turns_500q": 1.0
+    },
+    "Always-Ask": {
+      "r1_qualified_unnec_ask_pct": 100.0,
+      "r2_underspec_acc_pct": 100.0,
+      "r3_skewed_synonym_acc_pct": 99.0,
+      "r4_noisy_asr_wrong_disp_pct": 11.0,
+      "r4_noisy_asr_safe_or_ok_pct": 89.0,
+      "r5_low_conf_safe_reject_pct": 100.0,
+      "avg_turns_500q": 2.0
+    },
+    "Ask-if-|C|>1": {
+      "r1_qualified_unnec_ask_pct": 100.0,
+      "r2_underspec_acc_pct": 100.0,
+      "r3_skewed_synonym_acc_pct": 99.0,
+      "r4_noisy_asr_wrong_disp_pct": 11.0,
+      "r4_noisy_asr_safe_or_ok_pct": 89.0,
+      "r5_low_conf_safe_reject_pct": 0.0,
+      "avg_turns_500q": 1.8
+    },
+    "Margin-Only": {
+      "r1_qualified_unnec_ask_pct": 0.0,
+      "r2_underspec_acc_pct": 100.0,
+      "r3_skewed_synonym_acc_pct": 42.0,
+      "r4_noisy_asr_wrong_disp_pct": 11.0,
+      "r4_noisy_asr_safe_or_ok_pct": 89.0,
+      "r5_low_conf_safe_reject_pct": 0.0,
+      "avg_turns_500q": 1.4
+    },
+    "Entropy-Only": {
+      "r1_qualified_unnec_ask_pct": 5.0,
+      "r2_underspec_acc_pct": 100.0,
+      "r3_skewed_synonym_acc_pct": 99.0,
+      "r4_noisy_asr_wrong_disp_pct": 11.0,
+      "r4_noisy_asr_safe_or_ok_pct": 89.0,
+      "r5_low_conf_safe_reject_pct": 0.0,
+      "avg_turns_500q": 1.61
+    },
+    "KAST-Full": {
+      "r1_qualified_unnec_ask_pct": 5.0,
+      "r2_underspec_acc_pct": 100.0,
+      "r3_skewed_synonym_acc_pct": 99.0,
+      "r4_noisy_asr_wrong_disp_pct": 0.0,
+      "r4_noisy_asr_safe_or_ok_pct": 100.0,
+      "r5_low_conf_safe_reject_pct": 100.0,
+      "avg_turns_500q": 1.61
+    }
+  },
+  "sample_scenario": {
+    "target_cat": "whiteboard",
+    "target_room": "study",
+    "target_pos": [
+      6.16,
+      2.4
+    ],
+    "robot_start": [
+      5.2,
+      5.0
+    ],
+    "hovsg_wall_fail_pose": [
+      5.55,
+      3.17
+    ],
+    "kast_valid_dock_pose": [
+      6.94,
+      2.71,
+      -2.75
+    ],
+    "capture_pose": [
+      7.48,
+      2.5
+    ],
+    "doors": [
+      {
+        "room": "bedroom",
+        "attr": "white wooden door",
+        "pos": [
+          2.88,
+          4.18
+        ]
+      },
+      {
+        "room": "study",
+        "attr": "glass panel door",
+        "pos": [
+          8.88,
+          4.18
+        ]
+      },
+      {
+        "room": "entrance",
+        "attr": "dark security front door",
+        "pos": [
+          0.28,
+          5.0
+        ]
+      },
+      {
+        "room": "balcony",
+        "attr": "sliding glass balcony door",
+        "pos": [
+          11.72,
+          7.6
+        ]
+      }
+    ]
+  }
+}
