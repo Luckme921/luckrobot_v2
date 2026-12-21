@@ -2,7 +2,9 @@
   "config": {
     "scenes": 4,
     "seeds_per_scene": 10,
-    "res_m": 0.05
+    "res_m": 0.05,
+    "astar_pairs_per_trial": 16,
+    "robot_radius_m": 0.21
   },
   "results": {
     "LiDAR-Only": {
@@ -19,12 +21,24 @@
         "std": 14.24
       },
       "collision_free_rate": {
-        "mean": 3.92,
+        "mean": 5.0,
+        "std": 5.08
+      },
+      "traj_3d_collision_rate": {
+        "mean": 90.62,
+        "std": 7.91
+      },
+      "traj_ghost_block_rate": {
+        "mean": 4.38,
+        "std": 5.8
+      },
+      "free_space_consistency_rate": {
+        "mean": 4.75,
         "std": 3.79
       },
       "update_ms": {
-        "mean": 0.49,
-        "std": 0.01
+        "mean": 0.5,
+        "std": 0.02
       },
       "mem_kb": {
         "mean": 46.88,
@@ -45,12 +59,24 @@
         "std": 14.03
       },
       "collision_free_rate": {
-        "mean": 5.33,
-        "std": 4.33
+        "mean": 5.0,
+        "std": 5.08
+      },
+      "traj_3d_collision_rate": {
+        "mean": 90.62,
+        "std": 7.91
+      },
+      "traj_ghost_block_rate": {
+        "mean": 4.38,
+        "std": 5.8
+      },
+      "free_space_consistency_rate": {
+        "mean": 4.92,
+        "std": 4.08
       },
       "update_ms": {
         "mean": 0.62,
-        "std": 0.02
+        "std": 0.01
       },
       "mem_kb": {
         "mean": 46.88,
@@ -71,12 +97,24 @@
         "std": 14.63
       },
       "collision_free_rate": {
-        "mean": 14.92,
-        "std": 7.96
+        "mean": 30.78,
+        "std": 10.49
+      },
+      "traj_3d_collision_rate": {
+        "mean": 63.44,
+        "std": 14.43
+      },
+      "traj_ghost_block_rate": {
+        "mean": 5.78,
+        "std": 7.95
+      },
+      "free_space_consistency_rate": {
+        "mean": 15.67,
+        "std": 8.67
       },
       "update_ms": {
-        "mean": 0.69,
-        "std": 0.03
+        "mean": 0.67,
+        "std": 0.01
       },
       "mem_kb": {
         "mean": 750.0,
@@ -97,11 +135,23 @@
         "std": 29.21
       },
       "collision_free_rate": {
-        "mean": 98.17,
-        "std": 2.1
+        "mean": 90.0,
+        "std": 12.87
+      },
+      "traj_3d_collision_rate": {
+        "mean": 1.72,
+        "std": 3.69
+      },
+      "traj_ghost_block_rate": {
+        "mean": 8.28,
+        "std": 10.12
+      },
+      "free_space_consistency_rate": {
+        "mean": 98.67,
+        "std": 2.08
       },
       "update_ms": {
-        "mean": 0.61,
+        "mean": 0.63,
         "std": 0.01
       },
       "mem_kb": {
@@ -123,11 +173,23 @@
         "std": 108.5
       },
       "collision_free_rate": {
-        "mean": 98.17,
-        "std": 2.1
+        "mean": 66.09,
+        "std": 29.61
+      },
+      "traj_3d_collision_rate": {
+        "mean": 4.22,
+        "std": 8.55
+      },
+      "traj_ghost_block_rate": {
+        "mean": 29.69,
+        "std": 28.22
+      },
+      "free_space_consistency_rate": {
+        "mean": 98.67,
+        "std": 2.08
       },
       "update_ms": {
-        "mean": 0.56,
+        "mean": 0.58,
         "std": 0.01
       },
       "mem_kb": {
@@ -149,11 +211,23 @@
         "std": 19.35
       },
       "collision_free_rate": {
-        "mean": 96.0,
-        "std": 5.73
+        "mean": 80.47,
+        "std": 13.2
+      },
+      "traj_3d_collision_rate": {
+        "mean": 2.34,
+        "std": 4.98
+      },
+      "traj_ghost_block_rate": {
+        "mean": 17.19,
+        "std": 12.56
+      },
+      "free_space_consistency_rate": {
+        "mean": 96.75,
+        "std": 3.98
       },
       "update_ms": {
-        "mean": 1.14,
+        "mean": 1.19,
         "std": 0.02
       },
       "mem_kb": {
@@ -175,12 +249,24 @@
         "std": 14.13
       },
       "collision_free_rate": {
-        "mean": 98.17,
-        "std": 2.1
+        "mean": 92.34,
+        "std": 9.63
+      },
+      "traj_3d_collision_rate": {
+        "mean": 1.72,
+        "std": 3.69
+      },
+      "traj_ghost_block_rate": {
+        "mean": 5.94,
+        "std": 7.39
+      },
+      "free_space_consistency_rate": {
+        "mean": 98.67,
+        "std": 2.08
       },
       "update_ms": {
-        "mean": 1.12,
-        "std": 0.03
+        "mean": 1.16,
+        "std": 0.02
       },
       "mem_kb": {
         "mean": 140.62,
