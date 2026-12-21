@@ -1006,6 +1006,391 @@
       }
     }
   },
+  "full_16bag_closed_loop_navigation_campaign": {
+    "total_bags": 16,
+    "total_duration_s": 6590.6,
+    "total_moving_s": 3258.0,
+    "total_wheel_path_m": 530.52,
+    "total_global_plans": 2570,
+    "total_camera_safety_frames": 98416,
+    "total_camera_gaps_gt_350ms": 2,
+    "zero_drop_bags_ratio": "15/16",
+    "camera_continuity_pct": 99.998,
+    "total_tegrastats_s": 6487,
+    "cpu_p50_range_pct": [
+      72.5,
+      77.5
+    ],
+    "cpu_p95_range_pct": [
+      75.33,
+      87.73
+    ],
+    "cpu_peak_pct": 99.5,
+    "ram_peak_mb_range": [
+      2133,
+      3173
+    ],
+    "total_ekf_stalls_ge_1s": 1,
+    "total_cm_edits_vs_active_nav": [
+      8214,
+      49441
+    ],
+    "candid_anomaly_note": "Bag custom_nav_20261024_223400.tar.gz recorded a single transient 99.5% 6-core CPU spike coinciding with 1 EKF pause (>=1 s) and 2 camera-safety gaps (max 8.25 s); all other 15/16 bags (92,555 frames, 495.9 m, 6,189.2 s) sustained 0 EKF stalls and 0 camera gaps >0.35 s (max 0.13-0.19 s).",
+    "per_bag": [
+      {
+        "bag": "custom_nav_20261023_155014.tar.gz",
+        "archive_sha256_prefix": "997261d00093099c",
+        "tegrastats_samples_s": 498,
+        "cpu_p50_p95_max_pct": [
+          72.5,
+          75.33,
+          77.5
+        ],
+        "ram_max_mb": 2442,
+        "duration_s": 504.9,
+        "global_plans": 199,
+        "wheel_path_m": 22.68,
+        "moving_s": 208.4,
+        "max_vx_ms": 0.168,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 7559,
+        "cam_max_gap_s": 0.139,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 3936,
+        "cm_edits": 477
+      },
+      {
+        "bag": "custom_nav_20261023_164818.tar.gz",
+        "archive_sha256_prefix": "01d774bcd35eaed7",
+        "tegrastats_samples_s": 684,
+        "cpu_p50_p95_max_pct": [
+          74.33,
+          78.17,
+          80.0
+        ],
+        "ram_max_mb": 2612,
+        "duration_s": 693.0,
+        "global_plans": 214,
+        "wheel_path_m": 21.9,
+        "moving_s": 212.3,
+        "max_vx_ms": 0.181,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 10375,
+        "cam_max_gap_s": 0.152,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 4181,
+        "cm_edits": 533
+      },
+      {
+        "bag": "custom_nav_20261024_170030.tar.gz",
+        "archive_sha256_prefix": "3626e0b9981e9e17",
+        "tegrastats_samples_s": 347,
+        "cpu_p50_p95_max_pct": [
+          76.5,
+          79.83,
+          81.67
+        ],
+        "ram_max_mb": 2133,
+        "duration_s": 353.5,
+        "global_plans": 137,
+        "wheel_path_m": 17.86,
+        "moving_s": 197.3,
+        "max_vx_ms": 0.163,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 5278,
+        "cam_max_gap_s": 0.147,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2713,
+        "cm_edits": 142
+      },
+      {
+        "bag": "custom_nav_20261024_183534.tar.gz",
+        "archive_sha256_prefix": "786eedb0ba9195bb",
+        "tegrastats_samples_s": 561,
+        "cpu_p50_p95_max_pct": [
+          74.0,
+          77.83,
+          85.0
+        ],
+        "ram_max_mb": 2317,
+        "duration_s": 568.7,
+        "global_plans": 227,
+        "wheel_path_m": 32.86,
+        "moving_s": 301.9,
+        "max_vx_ms": 0.222,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 8497,
+        "cam_max_gap_s": 0.13,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 4114,
+        "cm_edits": 247
+      },
+      {
+        "bag": "custom_nav_20261024_185427.tar.gz",
+        "archive_sha256_prefix": "5aeedab357351734",
+        "tegrastats_samples_s": 382,
+        "cpu_p50_p95_max_pct": [
+          74.08,
+          78.66,
+          80.67
+        ],
+        "ram_max_mb": 2340,
+        "duration_s": 388.2,
+        "global_plans": 155,
+        "wheel_path_m": 39.6,
+        "moving_s": 211.3,
+        "max_vx_ms": 0.394,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 5800,
+        "cam_max_gap_s": 0.131,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2960,
+        "cm_edits": 513
+      },
+      {
+        "bag": "custom_nav_20261024_190648.tar.gz",
+        "archive_sha256_prefix": "6e99f78be126552f",
+        "tegrastats_samples_s": 321,
+        "cpu_p50_p95_max_pct": [
+          74.0,
+          77.17,
+          81.33
+        ],
+        "ram_max_mb": 2401,
+        "duration_s": 326.6,
+        "global_plans": 134,
+        "wheel_path_m": 37.18,
+        "moving_s": 198.4,
+        "max_vx_ms": 0.403,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 4886,
+        "cam_max_gap_s": 0.127,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2617,
+        "cm_edits": 592
+      },
+      {
+        "bag": "custom_nav_20261024_192816.tar.gz",
+        "archive_sha256_prefix": "5d7c2b5d51143092",
+        "tegrastats_samples_s": 230,
+        "cpu_p50_p95_max_pct": [
+          74.67,
+          78.17,
+          79.5
+        ],
+        "ram_max_mb": 2400,
+        "duration_s": 234.8,
+        "global_plans": 98,
+        "wheel_path_m": 23.11,
+        "moving_s": 114.0,
+        "max_vx_ms": 0.413,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 3518,
+        "cam_max_gap_s": 0.17,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 1858,
+        "cm_edits": 424
+      },
+      {
+        "bag": "custom_nav_20261024_194526.tar.gz",
+        "archive_sha256_prefix": "7f8b5de08426eea0",
+        "tegrastats_samples_s": 608,
+        "cpu_p50_p95_max_pct": [
+          75.33,
+          79.33,
+          81.67
+        ],
+        "ram_max_mb": 2418,
+        "duration_s": 616.3,
+        "global_plans": 230,
+        "wheel_path_m": 60.99,
+        "moving_s": 301.6,
+        "max_vx_ms": 0.432,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 9237,
+        "cam_max_gap_s": 0.137,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 4318,
+        "cm_edits": 906
+      },
+      {
+        "bag": "custom_nav_20261024_202805.tar.gz",
+        "archive_sha256_prefix": "4c3fe4ec1a9fb27c",
+        "tegrastats_samples_s": 261,
+        "cpu_p50_p95_max_pct": [
+          75.33,
+          79.33,
+          81.83
+        ],
+        "ram_max_mb": 2415,
+        "duration_s": 265.8,
+        "global_plans": 96,
+        "wheel_path_m": 28.36,
+        "moving_s": 131.0,
+        "max_vx_ms": 0.415,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 3990,
+        "cam_max_gap_s": 0.13,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 1910,
+        "cm_edits": 298
+      },
+      {
+        "bag": "custom_nav_20261024_221927.tar.gz",
+        "archive_sha256_prefix": "683be239630df6f5",
+        "tegrastats_samples_s": 475,
+        "cpu_p50_p95_max_pct": [
+          75.33,
+          80.0,
+          91.17
+        ],
+        "ram_max_mb": 3173,
+        "duration_s": 481.8,
+        "global_plans": 186,
+        "wheel_path_m": 47.29,
+        "moving_s": 237.8,
+        "max_vx_ms": 0.417,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 7194,
+        "cam_max_gap_s": 0.136,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 3597,
+        "cm_edits": 719
+      },
+      {
+        "bag": "custom_nav_20261024_223400.tar.gz",
+        "archive_sha256_prefix": "ae448e79b0ea744e",
+        "tegrastats_samples_s": 395,
+        "cpu_p50_p95_max_pct": [
+          73.5,
+          77.83,
+          99.5
+        ],
+        "ram_max_mb": 2189,
+        "duration_s": 401.4,
+        "global_plans": 160,
+        "wheel_path_m": 34.62,
+        "moving_s": 206.4,
+        "max_vx_ms": 0.445,
+        "ekf_stalls_ge_1s": 1,
+        "cam_frames": 5861,
+        "cam_max_gap_s": 8.247,
+        "cam_gaps_gt_350ms": 2,
+        "nav_active_cmds": 3132,
+        "cm_edits": 608
+      },
+      {
+        "bag": "custom_nav_20261024_224959.tar.gz",
+        "archive_sha256_prefix": "0dc3e58a89c5f3f5",
+        "tegrastats_samples_s": 294,
+        "cpu_p50_p95_max_pct": [
+          73.33,
+          77.06,
+          79.83
+        ],
+        "ram_max_mb": 2228,
+        "duration_s": 299.6,
+        "global_plans": 115,
+        "wheel_path_m": 26.45,
+        "moving_s": 164.5,
+        "max_vx_ms": 0.404,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 4476,
+        "cam_max_gap_s": 0.135,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2272,
+        "cm_edits": 525
+      },
+      {
+        "bag": "custom_nav_20261025_100055.tar.gz",
+        "archive_sha256_prefix": "8c0d577073b3e565",
+        "tegrastats_samples_s": 305,
+        "cpu_p50_p95_max_pct": [
+          75.5,
+          87.73,
+          96.33
+        ],
+        "ram_max_mb": 2352,
+        "duration_s": 310.7,
+        "global_plans": 125,
+        "wheel_path_m": 20.53,
+        "moving_s": 114.2,
+        "max_vx_ms": 0.423,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 4614,
+        "cam_max_gap_s": 0.188,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2181,
+        "cm_edits": 412
+      },
+      {
+        "bag": "custom_nav_20261025_102104.tar.gz",
+        "archive_sha256_prefix": "37f91041119b9eb9",
+        "tegrastats_samples_s": 250,
+        "cpu_p50_p95_max_pct": [
+          74.0,
+          78.42,
+          80.5
+        ],
+        "ram_max_mb": 2441,
+        "duration_s": 255.3,
+        "global_plans": 85,
+        "wheel_path_m": 17.99,
+        "moving_s": 99.2,
+        "max_vx_ms": 0.415,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 3815,
+        "cam_max_gap_s": 0.128,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 1599,
+        "cm_edits": 319
+      },
+      {
+        "bag": "custom_nav_20261025_104553.tar.gz",
+        "archive_sha256_prefix": "3414286891f51c81",
+        "tegrastats_samples_s": 276,
+        "cpu_p50_p95_max_pct": [
+          75.83,
+          79.17,
+          86.5
+        ],
+        "ram_max_mb": 2453,
+        "duration_s": 281.7,
+        "global_plans": 126,
+        "wheel_path_m": 32.15,
+        "moving_s": 180.3,
+        "max_vx_ms": 0.416,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 4215,
+        "cam_max_gap_s": 0.135,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 2533,
+        "cm_edits": 532
+      },
+      {
+        "bag": "custom_nav_20261025_110926.tar.gz",
+        "archive_sha256_prefix": "218b1feabb4d4a92",
+        "tegrastats_samples_s": 600,
+        "cpu_p50_p95_max_pct": [
+          77.5,
+          81.33,
+          88.17
+        ],
+        "ram_max_mb": 2553,
+        "duration_s": 608.3,
+        "global_plans": 283,
+        "wheel_path_m": 66.95,
+        "moving_s": 379.4,
+        "max_vx_ms": 0.423,
+        "ekf_stalls_ge_1s": 0,
+        "cam_frames": 9101,
+        "cam_max_gap_s": 0.153,
+        "cam_gaps_gt_350ms": 0,
+        "nav_active_cmds": 5520,
+        "cm_edits": 967
+      }
+    ]
+  },
   "loaded_floor_stop_transient": {
     "source_file": "floor_short_20261024.json",
     "v0_ms": 0.0648,
@@ -1094,7 +1479,7 @@
         "a_peak200ms_ms2": 0.266
       }
     ],
-    "engineering_interpretation": "Direct EKF telemetry across 16 Oct 23-25 bags (6,582 s) confirms physical DDSM115 hub-motor braking reaches 0.656-0.871 m/s^2 peak 200 ms deceleration during abrupt /cmd_vel_nav -> 0 stops (consistent with simulation a_eff = 0.72 m/s^2), while end-to-end effective deceleration including velocity-smoother ramping (0.50 m/s^2) and pipeline lag is 0.265-0.340 m/s^2 (justifying the deployed controller's conservative 0.35 m/s^2 envelope)."
+    "engineering_interpretation": "Direct EKF telemetry across 16 Oct 23-25 bags (6,590.6 s) shows physical DDSM115 hub-motor braking reaches 0.656-0.871 m/s^2 transient peak 200 ms deceleration during abrupt /cmd_vel_nav -> 0 stops (which does NOT certify a sustained continuous 0.72 m/s^2 lower bound), while end-to-end effective deceleration including velocity-smoother ramping (0.50 m/s^2) and pipeline lag is 0.265-0.340 m/s^2 (matching the regime of our deployed LuckFollowPath 0.35 m/s^2 controller parameter; external ground-truth E-stop certification remains future work)."
   },
   "on_jetson_rgbd_semantic_probe_20261019": {
     "models_evaluated": [

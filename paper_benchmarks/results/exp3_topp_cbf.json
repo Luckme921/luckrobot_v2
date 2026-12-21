@@ -17,10 +17,12 @@
   "sweep": {
     "PP": {
       "0": {
-        "cte_p50_cm": 1.64,
-        "cte_p90_cm": 3.06,
-        "cte_max_cm": 4.52,
-        "min_clear_cm": 8.34,
+        "cte_p50_cm": 1.87,
+        "cte_p90_cm": 3.29,
+        "cte_max_cm": 4.99,
+        "min_clear_cm": 8.9,
+        "mean_min_clear_cm": 8.9,
+        "worst_min_clear_cm": -10.66,
         "collision_free_pct": 66.7,
         "mean_vel": 0.422
       },
@@ -29,6 +31,8 @@
         "cte_p90_cm": 3.06,
         "cte_max_cm": 4.52,
         "min_clear_cm": 8.34,
+        "mean_min_clear_cm": 8.34,
+        "worst_min_clear_cm": -12.87,
         "collision_free_pct": 66.7,
         "mean_vel": 0.422
       },
@@ -37,6 +41,8 @@
         "cte_p90_cm": 2.97,
         "cte_max_cm": 4.04,
         "min_clear_cm": 8.04,
+        "mean_min_clear_cm": 8.04,
+        "worst_min_clear_cm": -15.12,
         "collision_free_pct": 66.7,
         "mean_vel": 0.421
       },
@@ -45,6 +51,8 @@
         "cte_p90_cm": 2.82,
         "cte_max_cm": 3.66,
         "min_clear_cm": 7.79,
+        "mean_min_clear_cm": 7.79,
+        "worst_min_clear_cm": -17.27,
         "collision_free_pct": 66.7,
         "mean_vel": 0.42
       },
@@ -53,6 +61,8 @@
         "cte_p90_cm": 2.81,
         "cte_max_cm": 3.52,
         "min_clear_cm": 6.67,
+        "mean_min_clear_cm": 6.67,
+        "worst_min_clear_cm": -22.25,
         "collision_free_pct": 66.7,
         "mean_vel": 0.42
       },
@@ -61,24 +71,30 @@
         "cte_p90_cm": 2.79,
         "cte_max_cm": 3.51,
         "min_clear_cm": 5.74,
+        "mean_min_clear_cm": 5.74,
+        "worst_min_clear_cm": -24.29,
         "collision_free_pct": 66.7,
         "mean_vel": 0.42
       }
     },
     "RPP": {
       "0": {
-        "cte_p50_cm": 2.24,
-        "cte_p90_cm": 4.24,
-        "cte_max_cm": 6.09,
-        "min_clear_cm": 13.1,
+        "cte_p50_cm": 2.38,
+        "cte_p90_cm": 4.71,
+        "cte_max_cm": 6.64,
+        "min_clear_cm": 12.65,
+        "mean_min_clear_cm": 12.65,
+        "worst_min_clear_cm": 5.44,
         "collision_free_pct": 100.0,
-        "mean_vel": 0.535
+        "mean_vel": 0.539
       },
       "50": {
         "cte_p50_cm": 2.24,
         "cte_p90_cm": 4.24,
         "cte_max_cm": 6.09,
         "min_clear_cm": 13.1,
+        "mean_min_clear_cm": 13.1,
+        "worst_min_clear_cm": 5.33,
         "collision_free_pct": 100.0,
         "mean_vel": 0.535
       },
@@ -87,6 +103,8 @@
         "cte_p90_cm": 3.77,
         "cte_max_cm": 5.35,
         "min_clear_cm": 13.57,
+        "mean_min_clear_cm": 13.57,
+        "worst_min_clear_cm": 5.24,
         "collision_free_pct": 100.0,
         "mean_vel": 0.534
       },
@@ -95,6 +113,8 @@
         "cte_p90_cm": 3.31,
         "cte_max_cm": 4.68,
         "min_clear_cm": 14.08,
+        "mean_min_clear_cm": 14.08,
+        "worst_min_clear_cm": 5.13,
         "collision_free_pct": 100.0,
         "mean_vel": 0.534
       },
@@ -103,6 +123,8 @@
         "cte_p90_cm": 2.9,
         "cte_max_cm": 3.99,
         "min_clear_cm": 14.62,
+        "mean_min_clear_cm": 14.62,
+        "worst_min_clear_cm": 4.98,
         "collision_free_pct": 100.0,
         "mean_vel": 0.533
       },
@@ -111,24 +133,30 @@
         "cte_p90_cm": 2.6,
         "cte_max_cm": 3.35,
         "min_clear_cm": 15.21,
+        "mean_min_clear_cm": 15.21,
+        "worst_min_clear_cm": 4.77,
         "collision_free_pct": 100.0,
         "mean_vel": 0.533
       }
     },
     "DWB": {
       "0": {
-        "cte_p50_cm": 10.21,
-        "cte_p90_cm": 11.44,
-        "cte_max_cm": 11.85,
-        "min_clear_cm": 3.15,
-        "collision_free_pct": 33.3,
-        "mean_vel": 0.311
+        "cte_p50_cm": 1.33,
+        "cte_p90_cm": 2.29,
+        "cte_max_cm": 2.66,
+        "min_clear_cm": 14.95,
+        "mean_min_clear_cm": 14.95,
+        "worst_min_clear_cm": 0.66,
+        "collision_free_pct": 100.0,
+        "mean_vel": 0.617
       },
       "50": {
         "cte_p50_cm": 10.21,
         "cte_p90_cm": 11.44,
         "cte_max_cm": 11.85,
         "min_clear_cm": 3.15,
+        "mean_min_clear_cm": 3.15,
+        "worst_min_clear_cm": -8.63,
         "collision_free_pct": 33.3,
         "mean_vel": 0.311
       },
@@ -137,6 +165,8 @@
         "cte_p90_cm": 20.47,
         "cte_max_cm": 20.74,
         "min_clear_cm": -6.51,
+        "mean_min_clear_cm": -6.51,
+        "worst_min_clear_cm": -12.82,
         "collision_free_pct": 0.0,
         "mean_vel": 0.108
       },
@@ -145,6 +175,8 @@
         "cte_p90_cm": 26.89,
         "cte_max_cm": 27.58,
         "min_clear_cm": -10.91,
+        "mean_min_clear_cm": -10.91,
+        "worst_min_clear_cm": -15.82,
         "collision_free_pct": 0.0,
         "mean_vel": 0.098
       },
@@ -153,6 +185,8 @@
         "cte_p90_cm": 32.06,
         "cte_max_cm": 33.82,
         "min_clear_cm": -14.05,
+        "mean_min_clear_cm": -14.05,
+        "worst_min_clear_cm": -19.56,
         "collision_free_pct": 0.0,
         "mean_vel": 0.093
       },
@@ -161,24 +195,30 @@
         "cte_p90_cm": 37.44,
         "cte_max_cm": 37.92,
         "min_clear_cm": -11.8,
+        "mean_min_clear_cm": -11.8,
+        "worst_min_clear_cm": -17.3,
         "collision_free_pct": 0.0,
         "mean_vel": 0.081
       }
     },
     "Ours-NoDelay": {
       "0": {
-        "cte_p50_cm": 1.39,
-        "cte_p90_cm": 2.34,
-        "cte_max_cm": 3.04,
-        "min_clear_cm": 16.48,
+        "cte_p50_cm": 1.48,
+        "cte_p90_cm": 2.37,
+        "cte_max_cm": 2.95,
+        "min_clear_cm": 17.19,
+        "mean_min_clear_cm": 17.19,
+        "worst_min_clear_cm": 8.41,
         "collision_free_pct": 100.0,
-        "mean_vel": 0.6
+        "mean_vel": 0.602
       },
       "50": {
         "cte_p50_cm": 1.39,
         "cte_p90_cm": 2.34,
         "cte_max_cm": 3.04,
         "min_clear_cm": 16.48,
+        "mean_min_clear_cm": 16.48,
+        "worst_min_clear_cm": 6.14,
         "collision_free_pct": 100.0,
         "mean_vel": 0.6
       },
@@ -187,6 +227,8 @@
         "cte_p90_cm": 2.35,
         "cte_max_cm": 3.22,
         "min_clear_cm": 16.1,
+        "mean_min_clear_cm": 16.1,
+        "worst_min_clear_cm": 5.9,
         "collision_free_pct": 100.0,
         "mean_vel": 0.601
       },
@@ -195,6 +237,8 @@
         "cte_p90_cm": 2.65,
         "cte_max_cm": 3.9,
         "min_clear_cm": 13.85,
+        "mean_min_clear_cm": 13.85,
+        "worst_min_clear_cm": 0.95,
         "collision_free_pct": 100.0,
         "mean_vel": 0.6
       },
@@ -203,6 +247,8 @@
         "cte_p90_cm": 3.7,
         "cte_max_cm": 4.81,
         "min_clear_cm": 10.85,
+        "mean_min_clear_cm": 10.85,
+        "worst_min_clear_cm": -7.16,
         "collision_free_pct": 73.3,
         "mean_vel": 0.475
       },
@@ -211,24 +257,30 @@
         "cte_p90_cm": 4.66,
         "cte_max_cm": 5.87,
         "min_clear_cm": 8.87,
+        "mean_min_clear_cm": 8.87,
+        "worst_min_clear_cm": -9.34,
         "collision_free_pct": 66.7,
         "mean_vel": 0.444
       }
     },
     "Ours-NoCBF": {
       "0": {
-        "cte_p50_cm": 1.38,
-        "cte_p90_cm": 2.29,
-        "cte_max_cm": 2.76,
-        "min_clear_cm": 16.11,
+        "cte_p50_cm": 1.46,
+        "cte_p90_cm": 2.36,
+        "cte_max_cm": 2.89,
+        "min_clear_cm": 16.78,
+        "mean_min_clear_cm": 16.78,
+        "worst_min_clear_cm": 6.73,
         "collision_free_pct": 100.0,
-        "mean_vel": 0.602
+        "mean_vel": 0.604
       },
       "50": {
         "cte_p50_cm": 1.53,
         "cte_p90_cm": 2.6,
         "cte_max_cm": 3.25,
         "min_clear_cm": 15.95,
+        "mean_min_clear_cm": 15.95,
+        "worst_min_clear_cm": 5.62,
         "collision_free_pct": 100.0,
         "mean_vel": 0.602
       },
@@ -237,6 +289,8 @@
         "cte_p90_cm": 2.82,
         "cte_max_cm": 3.54,
         "min_clear_cm": 15.18,
+        "mean_min_clear_cm": 15.18,
+        "worst_min_clear_cm": 4.02,
         "collision_free_pct": 100.0,
         "mean_vel": 0.598
       },
@@ -245,6 +299,8 @@
         "cte_p90_cm": 3.03,
         "cte_max_cm": 3.86,
         "min_clear_cm": 13.85,
+        "mean_min_clear_cm": 13.85,
+        "worst_min_clear_cm": 1.32,
         "collision_free_pct": 100.0,
         "mean_vel": 0.598
       },
@@ -253,6 +309,8 @@
         "cte_p90_cm": 3.39,
         "cte_max_cm": 4.36,
         "min_clear_cm": 12.18,
+        "mean_min_clear_cm": 12.18,
+        "worst_min_clear_cm": -7.6,
         "collision_free_pct": 86.7,
         "mean_vel": 0.534
       },
@@ -261,24 +319,30 @@
         "cte_p90_cm": 3.92,
         "cte_max_cm": 4.71,
         "min_clear_cm": 9.64,
+        "mean_min_clear_cm": 9.64,
+        "worst_min_clear_cm": -9.96,
         "collision_free_pct": 66.7,
         "mean_vel": 0.441
       }
     },
     "Ours-TOPP-CBF": {
       "0": {
-        "cte_p50_cm": 1.39,
-        "cte_p90_cm": 2.31,
-        "cte_max_cm": 2.82,
-        "min_clear_cm": 17.09,
+        "cte_p50_cm": 1.49,
+        "cte_p90_cm": 2.37,
+        "cte_max_cm": 2.91,
+        "min_clear_cm": 17.3,
+        "mean_min_clear_cm": 17.3,
+        "worst_min_clear_cm": 8.9,
         "collision_free_pct": 100.0,
-        "mean_vel": 0.599
+        "mean_vel": 0.6
       },
       "50": {
         "cte_p50_cm": 1.56,
         "cte_p90_cm": 2.63,
         "cte_max_cm": 3.51,
         "min_clear_cm": 17.19,
+        "mean_min_clear_cm": 17.19,
+        "worst_min_clear_cm": 8.92,
         "collision_free_pct": 100.0,
         "mean_vel": 0.599
       },
@@ -287,6 +351,8 @@
         "cte_p90_cm": 2.85,
         "cte_max_cm": 3.97,
         "min_clear_cm": 16.01,
+        "mean_min_clear_cm": 16.01,
+        "worst_min_clear_cm": 6.25,
         "collision_free_pct": 100.0,
         "mean_vel": 0.593
       },
@@ -295,6 +361,8 @@
         "cte_p90_cm": 3.09,
         "cte_max_cm": 4.44,
         "min_clear_cm": 14.97,
+        "mean_min_clear_cm": 14.97,
+        "worst_min_clear_cm": 4.83,
         "collision_free_pct": 100.0,
         "mean_vel": 0.588
       },
@@ -303,6 +371,8 @@
         "cte_p90_cm": 3.23,
         "cte_max_cm": 4.11,
         "min_clear_cm": 17.67,
+        "mean_min_clear_cm": 17.67,
+        "worst_min_clear_cm": 12.04,
         "collision_free_pct": 100.0,
         "mean_vel": 0.596
       },
@@ -311,6 +381,8 @@
         "cte_p90_cm": 3.36,
         "cte_max_cm": 4.36,
         "min_clear_cm": 16.48,
+        "mean_min_clear_cm": 16.48,
+        "worst_min_clear_cm": 9.7,
         "collision_free_pct": 100.0,
         "mean_vel": 0.593
       }
